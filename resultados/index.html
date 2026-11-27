@@ -155,14 +155,66 @@
   .board-empty b{font-family:var(--f-display);font-weight:400;font-size:9vh;text-transform:uppercase;line-height:1}
   .board-empty span{font-size:3vh;color:#bdbdb8;margin-top:1.4vh}
   @keyframes pulse{50%{opacity:.25}}
-  .pub-foot{background:var(--white);overflow:hidden;display:grid;grid-template-columns:auto 1fr;align-items:center;gap:1.6vw;padding:1.2vh 2.4vw;border-top:.8vh solid var(--red)}
-  .pub-foot > span{font-family:var(--f-mono);font-size:1.35vh;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--black);writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap}
-  .logos{display:flex;align-items:center;justify-content:space-around;gap:1.2vw;height:100%;min-height:0;min-width:0}
-  .logos img{flex:0 1 auto;min-width:0;max-height:7.6vh;max-width:9.6vw;width:auto;height:auto;object-fit:contain}
-  .logos img.main{max-height:10vh;max-width:12.5vw}
-  .logos img.dark{border-radius:1vh}
+  /* pie: «Con el apoyo de» rotativo + franja de logos en movimiento */
+  .pub-foot{background:var(--white);overflow:hidden;display:grid;grid-template-columns:31vw 1fr;align-items:stretch;border-top:.8vh solid var(--red);min-height:0}
+  .spot{position:relative;background:var(--black);color:var(--white);overflow:hidden;clip-path:polygon(0 0,100% 0,calc(100% - 3vh) 100%,0 100%)}
+  .spot-card{position:absolute;inset:0;display:grid;grid-template-columns:1fr auto;align-items:center;gap:1.2vw;padding:0 4vh 0 2vw;opacity:0;transform:translateY(40%);transition:opacity .6s ease,transform .6s cubic-bezier(.2,.8,.2,1)}
+  .spot-card.on{opacity:1;transform:none}
+  .spot-card.off{opacity:0;transform:translateY(-40%)}
+  .spot-card small{display:block;font-family:var(--f-mono);font-size:1.5vh;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--red)}
+  .spot-card b{display:block;font-family:var(--f-display);font-weight:400;font-size:4.4vh;line-height:1;text-transform:uppercase;margin-top:.6vh;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .spot-card span{display:flex;align-items:center;justify-content:center;background:var(--white);border-radius:1.2vh;height:10.4vh;width:12vw;padding:.8vh .8vw;overflow:hidden}
+  .spot-card span img{display:block;width:auto;height:auto;max-width:10.4vw;max-height:8.8vh;object-fit:contain}
+  .spot-bar{position:absolute;left:0;bottom:0;height:.5vh;background:var(--red);width:0}
+  .spot-bar.run{animation:bar var(--spot,5s) linear forwards}
+  @keyframes bar{to{width:100%}}
+  .marquee{overflow:hidden;min-width:0;display:flex;align-items:center;-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
+  .track{display:flex;align-items:center;gap:4vw;padding-left:4vw;width:max-content;animation:scroll var(--dur,40s) linear infinite}
+  .track img{height:8.6vh;width:auto;max-width:13vw;object-fit:contain;flex:none}
+  .track img.main{height:10.6vh;max-width:15vw}
+  .track img.dark{border-radius:1vh}
+  .track img.hl{animation:pop .8s ease}
+  @keyframes scroll{to{transform:translateX(-50%)}}
+  @keyframes pop{40%{transform:scale(1.12)}}
+  /* filas: entran al cambiar de página y destellan al llegar a la meta */
+  .rows.anim .row{animation:rowIn .55s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0) * 70ms)}
+  @keyframes rowIn{from{opacity:0;transform:translateX(-4vw)}}
+  .row.nuevo{animation:rowIn .55s cubic-bezier(.2,.8,.2,1) both,flash 1.2s ease 3 .3s!important}
+  @keyframes flash{50%{box-shadow:0 0 0 .5vh #fff,0 0 4vh .6vh rgba(255,255,255,.55)}}
+  .row.p1 .pos{animation:crown 2.4s ease-in-out infinite}
+  @keyframes crown{50%{transform:scale(1.14)}}
+  .cat-title{position:relative;overflow:hidden}
+  .cat-title::after{content:'';position:absolute;left:-30%;bottom:-.5vh;height:.5vh;width:30%;background:linear-gradient(90deg,transparent,#fff,transparent);animation:sweep 3.5s ease-in-out infinite}
+  @keyframes sweep{to{left:100%}}
+  /* aviso de llegada a la meta */
+  .meta-pop{position:fixed;left:50%;top:13vh;transform:translate(-50%,-120%);opacity:0;z-index:20;display:flex;align-items:center;gap:1.4vw;background:var(--white);color:var(--black);padding:1.6vh 2.4vw;border-radius:2vh;box-shadow:0 3vh 6vh -2vh rgba(0,0,0,.7);border-left:1.2vh solid var(--red);transition:transform .5s cubic-bezier(.2,.8,.2,1),opacity .4s}
+  .meta-pop.on{transform:translate(-50%,0);opacity:1}
+  .meta-pop .d{font-family:var(--f-display);font-size:7vh;line-height:1;background:var(--red);color:var(--white);border-radius:1.2vh;padding:.6vh 1.2vw}
+  .meta-pop small{display:block;font-family:var(--f-mono);font-size:1.7vh;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--red);white-space:nowrap;margin-bottom:.6vh}
+  .meta-pop b{display:block;font-size:3vh;line-height:1.15;white-space:nowrap}
+  .meta-pop .tt{font-family:var(--f-display);font-size:7vh;line-height:1;margin-left:1.6vw;font-variant-numeric:tabular-nums}
   .board-empty.sm b{font-size:4.4vh}.board-empty.sm span{font-size:2vh}
-  @media (prefers-reduced-motion:reduce){.row.run .pos{animation:none}}
+  /* podio: al terminar la carrera, 1.º y 2.º de cada categoría */
+  .podio{position:absolute;inset:0;z-index:15;background:radial-gradient(ellipse at 50% 30%,#2a0a0e 0,var(--black) 70%);display:grid;grid-template-rows:auto 1fr;padding:3vh 4vw;opacity:0;pointer-events:none;transition:opacity .8s;overflow:hidden}
+  .podio.on{opacity:1}
+  .podio h2{margin:0;text-align:center;font-family:var(--f-display);font-weight:400;text-transform:uppercase;line-height:1}
+  .podio h2 small{display:block;font-family:var(--f-mono);font-size:2.2vh;font-weight:700;letter-spacing:.3em;color:var(--red);margin-bottom:1vh}
+  .podio h2 b{font-weight:400;font-size:9vh}
+  .podio .grada{display:flex;justify-content:center;align-items:flex-end;gap:3vw;padding-bottom:2vh}
+  .podio .p{display:grid;justify-items:center;text-align:center;width:34vw;animation:subir .9s cubic-bezier(.2,.8,.2,1) both}
+  .podio .p2{animation-delay:.2s}.podio .p1{animation-delay:.9s}
+  @keyframes subir{from{opacity:0;transform:translateY(12vh)}}
+  .podio .who{font-size:3.4vh;font-weight:800;line-height:1.2;margin-bottom:1.6vh}
+  .podio .tm{font-family:var(--f-display);font-size:6vh;line-height:1;margin-bottom:1.4vh}
+  .podio .blk{width:100%;border-radius:2vh 2vh 0 0;display:grid;place-items:center;font-family:var(--f-display);line-height:1}
+  .podio .p1 .blk{height:30vh;background:var(--red);font-size:20vh}
+  .podio .p2 .blk{height:20vh;background:#2b2b28;font-size:14vh;color:#e9e9e4}
+  .podio .p1 .who{font-size:4vh}.podio .p1 .tm{font-size:8vh}
+  .podio .dor{display:inline-block;font-family:var(--f-display);font-size:4vh;background:var(--white);color:var(--black);border-radius:1vh;padding:.4vh 1vw;margin-bottom:1.2vh}
+  .confeti i{position:absolute;top:-4vh;width:1.1vh;height:2.2vh;border-radius:.3vh;animation:caer linear infinite;opacity:.9}
+  @keyframes caer{to{transform:translateY(110vh) rotate(720deg)}}
+  @media (prefers-reduced-motion:reduce){.podio .p,.confeti i{animation:none!important}}
+  @media (prefers-reduced-motion:reduce){.row.run .pos,.track,.rows.anim .row,.row.nuevo,.row.p1 .pos,.cat-title::after,.spot-bar.run{animation:none!important}}
 </style>
 </head>
 <body>
@@ -208,10 +260,13 @@
     <div class="pub-stat"><b id="s-salir">0</b><span>Por salir</span></div>
     <div class="pub-clock" id="clock">--:--:--</div>
   </header>
-  <div class="pub-main" id="cats"></div>
+  <div style="position:relative;min-height:0;display:grid"><div class="pub-main" id="cats"></div><div class="podio" id="podio" aria-live="polite"></div></div>
+  <div class="meta-pop" id="meta-pop" aria-live="polite"></div>
   <footer class="pub-foot">
-    <span>Auspiciantes</span>
-    <div class="logos">
+    <div class="spot" id="spot"></div>
+    <div class="marquee"><div class="track" id="track"></div></div>
+    <!-- lista de auspiciantes: de aquí salen la franja y el «Con el apoyo de» -->
+    <template id="logos">
       <img class="main" src="../img/auspiciantes/usfq-chat.jpg" alt="USFQ CHAT">
       <img class="main" src="../img/auspiciantes/ufc-gym-ecuador.jpg" alt="UFC Gym Ecuador">
       <img class="dark" src="../img/auspiciantes/elixir-gym.jpg" alt="Elixir Gym">
@@ -221,7 +276,7 @@
       <img src="../img/auspiciantes/tunas-y-cabras.jpg" alt="Tunas &amp; Cabras">
       <img src="../img/auspiciantes/aguila-scc.jpg" alt="Águila SCC">
       <img src="../img/auspiciantes/polylepis-lodge.jpg" alt="Polylepis Lodge">
-    </div>
+    </template>
   </footer>
 </div>
 
@@ -230,7 +285,9 @@
 'use strict';
 
 /* ============================== DATOS ============================== */
-var KEY = 'dragonrush-resultados-v1';
+// ?vista=pantalla&simular=1 → carrera de ensayo con las parejas inscritas; usa otro espacio y no lee ni sube nada en línea
+var SIM = /[?&]simular=1/.test(location.search);
+var KEY = SIM ? 'dragonrush-simulacion' : 'dragonrush-resultados-v1';
 var INSCRIPCIONES = 'https://script.google.com/macros/s/AKfycbzDysyJtPm8Eq5ceKDzKGWwkpnwVljiyUdQ7LNx0LFL--KDYE9KU3ifJc7Ww5lswwtG/exec';  // Apps Script de la hoja de inscripciones
 var CATS = [['mujeres', 'Mujeres'], ['hombres', 'Hombres'], ['mixto', 'Mixto']];
 var OLA1 = 8 * 3600 + 45 * 60;       // ola 1 sale 8:45
@@ -727,7 +784,7 @@ if (vista === 'captura') (function () {
 if (vista === 'pantalla') (function () {
   $('pub').hidden = false;
   document.title = 'Pantalla pública · Dragon Rush 2026';
-  var page = 0, lastKey = '', PAGE_MS = 9000, remoto = null, fallos = 0;
+  var page = 0, lastKey = '', lastPage = -1, PAGE_MS = 9000, remoto = null, fallos = 0, vistos = {}, avisos = [], primera = true;
   // mezcla en memoria lo del servidor con lo de este navegador (si la captura está en esta misma compu)
   function mezclar() {
     if (!remoto) return;
@@ -757,22 +814,32 @@ if (vista === 'pantalla') (function () {
     var vh = window.innerHeight / 100, H = $('rows-' + CATS[0][0]).clientHeight;
     var per = Math.max(4, Math.min(10, Math.floor((H + 0.9 * vh) / (7.2 * vh + 0.9 * vh))));   // filas por página, legibles a distancia
     var rh = (H - (per - 1) * 0.9 * vh) / per;
-    var key = db.rev + '|' + (remoto ? remoto.rev : '') + '|' + (fallos >= 3) + '|' + page + '|' + per + (cl.carrera.length ? '|' + ahora : '');   // con parejas en carrera, el reloj corre cada segundo
-    if (!force && key === lastKey) return;
-    lastKey = key;
+    // con parejas en carrera el reloj corre cada segundo, pero solo se actualiza el número (sin redibujar las filas)
+    $('cats').querySelectorAll('[data-s]').forEach(function (el) { var s = +el.dataset.s; el.textContent = ahora >= s ? fmtDur(ahora - s) : '0:00'; });
+    var key = db.rev + '|' + (remoto ? remoto.rev : '') + '|' + (fallos >= 3) + '|' + page + '|' + per;
+    if (key === lastKey && force !== 'resize') return;
+    var cambioPagina = lastPage !== page || !lastKey;
+    lastKey = key; lastPage = page;
+    // parejas que acaban de llegar a la meta: destello en la fila y aviso arriba
+    var nuevos = {}, lote = cl.fin.filter(function (x) { return vistos[x.p.d] !== x.t; });
+    lote.forEach(function (x) { vistos[x.p.d] = x.t; });
+    if (!primera && lote.length <= 3) lote.forEach(function (x) { nuevos[x.p.d] = 1; avisos.push(x); });   // si llegan muchas de golpe (se abrió la pantalla tarde), sin avisos
+    if (remoto || cl.fin.length) primera = false;
     CATS.forEach(function (c) {
-      var k = c[0], g = cl.cats[k];
+      var k = c[0], g = cl.cats[k], i = 0;
       var filas = g.fin.map(function (x) {
-        return '<div class="row' + (x.pos <= 3 ? ' p' + x.pos : '') + '"><span class="pos">' + x.pos + '</span><span class="dor">' + x.p.d + '</span><span class="nm">' + nombres(x.p) + '</span><span class="tm">' + fmtDur(x.t) + '</span></div>';
+        return '<div class="row' + (x.pos <= 3 ? ' p' + x.pos : '') + (nuevos[x.p.d] ? ' nuevo' : '') + '"><span class="pos">' + x.pos + '</span><span class="dor">' + x.p.d + '</span><span class="nm">' + nombres(x.p) + '</span><span class="tm">' + fmtDur(x.t) + '</span></div>';
       }).concat(g.carrera.map(function (p) {
         var sal = parseHora(p.salida);
-        return '<div class="row run"><span class="pos" aria-label="En carrera">●</span><span class="dor">' + p.d + '</span><span class="nm">' + nombres(p) + '</span><span class="tm"><small>En carrera</small>' + (ahora >= sal ? fmtDur(ahora - sal) : '0:00') + '</span></div>';
+        return '<div class="row run"><span class="pos" aria-label="En carrera">●</span><span class="dor">' + p.d + '</span><span class="nm">' + nombres(p) + '</span><span class="tm"><small>En carrera</small><span data-s="' + sal + '">' + (ahora >= sal ? fmtDur(ahora - sal) : '0:00') + '</span></span></div>';
       })).concat(g.out.map(function (p) {
         return '<div class="row out"><span class="pos">–</span><span class="dor">' + p.d + '</span><span class="nm">' + nombres(p) + '</span><span class="tm">' + (p.estado === 'dnf' ? 'NT' : 'DQ') + '</span></div>';
       }));
       var pages = Math.max(1, Math.ceil(filas.length / per)), pg = page % pages, box = $('rows-' + k);
       box.style.setProperty('--rh', rh + 'px');
-      box.innerHTML = filas.length ? filas.slice(pg * per, pg * per + per).join('')
+      box.classList.remove('anim'); void box.offsetWidth;
+      if (cambioPagina && pages > 1 || cambioPagina && !box.childElementCount) box.classList.add('anim');
+      box.innerHTML = filas.length ? filas.slice(pg * per, pg * per + per).map(function (f) { return f.replace('<div class="row', '<div style="--i:' + (i++) + '" class="row'); }).join('')
         : '<div class="board-empty sm"><b>' + (g.salir.length ? 'Por salir' : 'Sin parejas') + '</b><span>' + (g.salir.length ? g.salir.length + (g.salir.length === 1 ? ' pareja espera' : ' parejas esperan') + ' su salida.' : 'No hay parejas en esta categoría.') + '</span></div>';
       $('t-' + k).textContent = g.fin.length + ' en meta' + (g.carrera.length ? ' · ' + g.carrera.length + ' corriendo' : '');
       $('info-' + k).textContent = (pages > 1 ? 'Página ' + (pg + 1) + ' de ' + pages : '') + (g.salir.length && filas.length ? (pages > 1 ? ' · ' : '') + g.salir.length + ' por salir' : '');
@@ -781,14 +848,102 @@ if (vista === 'pantalla') (function () {
     });
     if (fallos >= 3) $('info-' + CATS[0][0]).textContent += ' · sin conexión, mostrando lo último recibido';
     $('s-meta').textContent = cl.fin.length; $('s-carrera').textContent = cl.carrera.length; $('s-salir').textContent = cl.salir.length;
+    mostrarAviso();
   }
   function reloj() { var n = new Date(); $('clock').textContent = p2(n.getHours()) + ':' + p2(n.getMinutes()) + ':' + p2(n.getSeconds()); }
 
+  // Podio: cuando todas las parejas terminaron, se alternan los ganadores (1.º y 2.º) de cada categoría
+  // con las tablas completas: 8 s por categoría y luego 12 s de tablas.
+  var podioSeg = 0, podioCat = -1;
+  function podioTick() {
+    var cl = clasificacion(), el = $('podio');
+    var listo = cl.fin.length > 0 && !cl.carrera.length && !cl.salir.length && !avisos.length && !avisando;
+    if (!listo) { podioSeg = 0; podioCat = -1; el.classList.remove('on'); return; }
+    var ciclo = CATS.length * 8 + 12, t = podioSeg++ % ciclo, c = Math.floor(t / 8);
+    if (c >= CATS.length) { el.classList.remove('on'); podioCat = -1; return; }
+    if (c === podioCat) return;
+    podioCat = c;
+    var k = CATS[c][0], g = cl.cats[k].fin;
+    function lugar(x, n) {
+      if (!x) return '<div class="p p' + n + '"><div class="blk">' + n + '</div></div>';
+      return '<div class="p p' + n + '"><span class="dor">' + x.p.d + '</span><div class="who">' + esc(x.p.n1) + '<br>' + esc(x.p.n2) + '</div><div class="tm">' + fmtDur(x.t) + '</div><div class="blk">' + n + '</div></div>';
+    }
+    var conf = '';
+    for (var i = 0; i < 40; i++) conf += '<i style="left:' + Math.random() * 100 + '%;background:' + ['#D90429', '#FAFAF7', '#f5b800', '#ff6b81'][i % 4] + ';animation-duration:' + (3 + Math.random() * 4) + 's;animation-delay:' + (-Math.random() * 6) + 's"></i>';
+    el.innerHTML = '<div class="confeti">' + conf + '</div><h2><small>Ganadores · Dragon Rush 2026</small><b>' + CATS[c][1] + '</b></h2>' +
+      '<div class="grada">' + lugar(g.filter(function (x) { return x.pos === 2; })[0], 2) + lugar(g.filter(function (x) { return x.pos === 1; })[0], 1) + '</div>';
+    el.classList.add('on');
+  }
+
+  // Ensayo: trae las parejas validadas, las hace salir hace un rato y van llegando una cada 4 s
+  function simular() {
+    document.title = 'Simulación · Dragon Rush 2026';
+    var n0 = new Date(), now = n0.getHours() * 3600 + n0.getMinutes() * 60 + n0.getSeconds();
+    function arrancar(filas) {
+      var P = {};
+      filas.forEach(function (r, i) {
+        var d = i + 1, ola = Math.ceil(d / 2), c = r[6] ? normCat(r[6]) : ['mujeres', 'hombres', 'mixto'][d % 3];
+        P[d] = { d: d, n1: r[4], n2: r[5], ola: ola, prog: '', cat: c, salida: fmtHora(now - 25 * 60 + (ola - 1) * 90), salidaManual: true, llegada: '', estado: 'ok', t: 1 };
+      });
+      localStorage.setItem(KEY, JSON.stringify({ parejas: P, rev: 1 }));
+      primera = false;
+      var cola = Object.keys(P).map(Number).sort(function () { return Math.random() - .5; }), i = 0;
+      var iv = setInterval(function () {
+        var d = JSON.parse(localStorage.getItem(KEY)), k = cola[i++];
+        if (!k) { clearInterval(iv); return; }
+        var p = d.parejas[k], s = parseHora(p.salida);
+        p.llegada = fmtHora(s + 14 * 60 + Math.floor(Math.random() * 14 * 60));
+        d.rev++; localStorage.setItem(KEY, JSON.stringify(d));
+      }, 4000);
+    }
+    fetch(INSCRIPCIONES + '?action=parejas', { cache: 'no-store' }).then(function (r) { return r.json(); })
+      .then(function (j) { arrancar(j.filas.slice(1)); })
+      .catch(function () {   // sin internet: parejas de prueba
+        var f = []; for (var d = 1; d <= 24; d++) f.push(['', '', '', '', 'Prueba ' + d + ' A', 'Prueba ' + d + ' B', '']);
+        arrancar(f);
+      });
+  }
+
+  // aviso «¡Llegó a la meta!» arriba, uno a la vez
+  var avisando = false;
+  function mostrarAviso() {
+    if (avisando || !avisos.length) return;
+    var x = avisos.shift(), el = $('meta-pop'), g = clasificacion().fin.filter(function (y) { return y.p.d === x.p.d; })[0] || x;
+    avisando = true;
+    el.innerHTML = '<span class="d">' + x.p.d + '</span><span><small>¡Llegó a la meta! · ' + catNombre(catDe(x.p)) + (g.pos ? ' · puesto ' + g.pos : '') + '</small><b>' + esc(x.p.n1) + '<br>' + esc(x.p.n2) + '</b></span><span class="tt">' + fmtDur(x.t) + '</span>';
+    el.classList.add('on');
+    setTimeout(function () { el.classList.remove('on'); setTimeout(function () { avisando = false; mostrarAviso(); }, 600); }, 4200);
+  }
+
+  // auspiciantes: franja continua + «Con el apoyo de» rotativo
+  (function () {
+    var logos = [].slice.call($('logos').content.querySelectorAll('img')), SPOT_MS = 5000, n = 0;
+    var html = logos.map(function (im) { return im.outerHTML; }).join('');
+    $('track').innerHTML = html + html;                                    // dos copias: el desplazamiento no se corta
+    $('track').style.setProperty('--dur', (logos.length * 4.5) + 's');
+    $('spot').innerHTML = logos.map(function (im) {
+      return '<div class="spot-card"><div><small>Con el apoyo de</small><b>' + esc(im.alt) + '</b></div><span><img src="' + im.getAttribute('src') + '" alt=""></span></div>';
+    }).join('') + '<i class="spot-bar"></i>';
+    $('spot').style.setProperty('--spot', SPOT_MS + 'ms');
+    var cards = $('spot').querySelectorAll('.spot-card'), bar = $('spot').querySelector('.spot-bar');
+    function siguiente() {
+      var prev = cards[(n + cards.length - 1) % cards.length], cur = cards[n % cards.length];
+      prev.classList.remove('on'); prev.classList.add('off');
+      setTimeout(function () { prev.classList.remove('off'); }, 650);
+      cur.classList.add('on');
+      bar.classList.remove('run'); void bar.offsetWidth; bar.classList.add('run');
+      // el mismo logo «salta» en la franja
+      $('track').querySelectorAll('img').forEach(function (im) { im.classList.toggle('hl', im.alt === logos[n % logos.length].alt); });
+      n++;
+    }
+    siguiente(); setInterval(siguiente, SPOT_MS);
+  })();
+
   window.addEventListener('storage', function (e) { if (e.key === KEY) pintar(true); });   // cambio inmediato desde la captura
-  window.addEventListener('resize', function () { pintar(true); });
-  setInterval(function () { reloj(); pintar(false); }, 1000);                              // respaldo: se refresca sola cada segundo
+  window.addEventListener('resize', function () { pintar('resize'); });
+  setInterval(function () { reloj(); pintar(false); podioTick(); }, 1000);                             // respaldo: se refresca sola cada segundo
   setInterval(function () { page++; pintar(true); }, PAGE_MS);
-  setInterval(bajarPantalla, 4000); bajarPantalla();                                         // datos de la captura, desde cualquier dispositivo                             // rota páginas si no caben todas
+  if (SIM) simular(); else { setInterval(bajarPantalla, 4000); bajarPantalla(); }                                        // datos de la captura, desde cualquier dispositivo                             // rota páginas si no caben todas
   reloj(); pintar(true);
 })();
 })();
