@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Sorteo · Dragon Rush 2026</title>
+<link rel="icon" type="image/png" href="../img/favicon.png">
+<!--
+  Sorteo de la noche de Dragon Rush 2026 entre todos los inscritos (parejas con pago validado).
+  Trae los nombres del Apps Script de inscripciones; si no hay internet usa la última lista guardada.
+  Cada ganador sale del bombo y no vuelve a participar. Pensado para proyectar a pantalla completa (F11).
+-->
+<style>
+  @font-face{font-family:"Anton";src:url("../fonts/anton.woff2") format("woff2");font-display:swap}
+  :root{--red:#D90429;--black:#0E0E0D;--white:#FAFAF7;--gray:#a9a9a3;--card:#1b1b19;
+    --f-display:"Anton",Impact,"Arial Narrow Bold",sans-serif;--f-body:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;--f-mono:ui-monospace,Consolas,"Cascadia Mono",Menlo,monospace}
+  *,*::before,*::after{box-sizing:border-box}
+  html,body{height:100%;margin:0}
+  body{background:radial-gradient(ellipse at 50% 35%,#2a0a0e 0,var(--black) 70%);color:var(--white);font-family:var(--f-body);overflow:hidden}
+  button{font:inherit;cursor:pointer}
+  :focus-visible{outline:3px solid var(--white);outline-offset:3px}
+  .app{height:100%;display:grid;grid-template-rows:auto 1fr auto}
+  header{display:flex;align-items:center;gap:2vw;padding:1.8vh 2.4vw;background:var(--red)}
+  header img{height:7vh;width:auto}
+  header h1{margin:0;font-family:var(--f-display);font-weight:400;font-size:6vh;line-height:1;text-transform:uppercase}
+  header .sp{flex:1}
+  .stat{text-align:center;line-height:1}
+  .stat b{display:block;font-family:var(--f-display);font-weight:400;font-size:5vh}
+  .stat span{font-family:var(--f-mono);font-size:1.6vh;font-weight:700;letter-spacing:.1em;text-transform:uppercase}
+  main{display:grid;grid-template-columns:1fr 30vw;gap:2vw;padding:2.4vh 2.4vw;min-height:0}
+
+  /* premio elegido */
+  .premios{display:flex;gap:1.2vw;justify-content:center;margin-bottom:2vh}
+  .premio{display:flex;align-items:center;gap:1vw;padding:1vh 1.4vw 1vh 1vh;border-radius:2vh;border:.35vh solid #3a3a36;background:var(--card);color:var(--white);text-align:left;transition:border-color .2s,transform .2s}
+  .premio span{display:grid;place-items:center;width:10vh;height:7vh;background:#fff;border-radius:1.2vh;padding:.5vh}
+  .premio img{max-width:100%;max-height:100%;object-fit:contain}
+  .premio b{display:block;font-family:var(--f-display);font-weight:400;font-size:3vh;text-transform:uppercase;line-height:1}
+  .premio small{font-family:var(--f-mono);font-size:1.5vh;color:var(--gray)}
+  .premio[aria-pressed="true"]{border-color:var(--white);transform:translateY(-.4vh)}
+  .premio:disabled{opacity:.45;cursor:not-allowed}
+
+  .escena{display:grid;grid-template-rows:auto 1fr auto;min-height:0}
+  .bombo{position:relative;display:grid;place-items:center;text-align:center;border-radius:3vh;background:#141412;box-shadow:inset 0 0 0 .4vh #2b2b28;overflow:hidden;min-height:0}
+  .bombo .tag{position:absolute;top:2.4vh;left:0;right:0;font-family:var(--f-mono);font-size:2vh;font-weight:700;letter-spacing:.3em;text-transform:uppercase;color:var(--red)}
+  .nombre{font-family:var(--f-display);font-weight:400;font-size:12vh;line-height:1.02;text-transform:uppercase;padding:0 3vw;max-width:100%;overflow-wrap:anywhere}
+  .nombre.gira{color:#d6d6d0;filter:blur(.08vh)}
+  .nombre.gana{animation:gana .9s cubic-bezier(.2,.8,.2,1) both}
+  @keyframes gana{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.08);opacity:1}100%{transform:scale(1)}}
+  .detalle{margin-top:2vh;font-size:3.2vh;color:var(--gray);min-height:4vh}
+  .detalle b{color:var(--white)}
+  .bombo.listo{box-shadow:inset 0 0 0 .6vh var(--red),0 0 8vh -2vh rgba(217,4,41,.7)}
+  .acciones{display:flex;justify-content:center;gap:1.2vw;margin-top:2.4vh}
+  .btn{min-height:7vh;padding:0 3vw;border-radius:99px;border:.35vh solid var(--white);background:var(--white);color:var(--black);font-family:var(--f-display);font-size:4vh;text-transform:uppercase;letter-spacing:.02em}
+  .btn.ghost{background:transparent;color:var(--white);font-size:2.4vh;font-family:var(--f-mono);font-weight:700;letter-spacing:.06em;border-color:#45453f}
+  .btn:disabled{opacity:.4;cursor:not-allowed}
+  .confeti i{position:absolute;top:-4vh;width:1.1vh;height:2.2vh;border-radius:.3vh;animation:caer linear forwards;pointer-events:none}
+  @keyframes caer{to{transform:translateY(120vh) rotate(720deg)}}
+
+  /* ganadores */
+  aside{display:grid;grid-template-rows:auto 1fr;min-height:0;background:var(--card);border-radius:3vh;padding:2.4vh 1.6vw}
+  aside h2{margin:0 0 1.6vh;font-family:var(--f-display);font-weight:400;font-size:4.4vh;text-transform:uppercase;line-height:1;padding-bottom:1vh;border-bottom:.5vh solid var(--red)}
+  .lista{overflow:auto;display:grid;align-content:start;gap:1.4vh}
+  .grupo h3{margin:0 0 .8vh;font-family:var(--f-mono);font-size:1.7vh;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--red)}
+  .gan{display:grid;grid-template-columns:auto 1fr;gap:1vw;align-items:center;background:#262624;border-radius:1.4vh;padding:1.2vh 1vw;margin-bottom:.8vh;animation:entra .5s ease both}
+  @keyframes entra{from{opacity:0;transform:translateX(3vw)}}
+  .gan i{font-style:normal;font-family:var(--f-display);font-size:3.4vh;color:var(--red);min-width:2.4vw;text-align:center}
+  .gan b{display:block;font-size:2.4vh;line-height:1.2}
+  .gan small{font-size:1.6vh;color:var(--gray)}
+  .vacio{font-size:2.2vh;color:#8a8a84}
+
+  footer{display:flex;align-items:center;gap:1.4vw;padding:1.2vh 2.4vw;font-family:var(--f-mono);font-size:1.6vh;color:#8a8a84;letter-spacing:.04em}
+  footer .sp{flex:1}
+  footer button{background:none;border:1px solid #3a3a36;color:#bdbdb8;border-radius:99px;padding:.6vh 1.2vw;font-family:var(--f-mono);font-size:1.5vh;font-weight:700;text-transform:uppercase;letter-spacing:.06em}
+  footer label{display:flex;align-items:center;gap:.6vw;cursor:pointer}
+  footer input{accent-color:var(--red);width:1.8vh;height:1.8vh}
+  @media (prefers-reduced-motion:reduce){.nombre.gana,.gan,.confeti i{animation:none!important}}
+  @media (max-width:800px){body{overflow:auto}main{grid-template-columns:1fr}.nombre{font-size:9vh}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <img src="../img/logo-white.png" alt="Dragon Rush">
+    <h1>Sorteo de la noche</h1>
+    <span class="sp"></span>
+    <div class="stat"><b id="s-bombo">0</b><span>En el bombo</span></div>
+    <div class="stat"><b id="s-gan">0</b><span>Ganadores</span></div>
+  </header>
+  <main>
+    <section class="escena">
+      <div class="premios" id="premios" role="group" aria-label="Premio que se sortea"></div>
+      <div class="bombo" id="bombo" aria-live="polite">
+        <div class="tag" id="tag">Elige el premio y presiona Sortear</div>
+        <div>
+          <div class="nombre" id="nombre">Dragon Rush</div>
+          <div class="detalle" id="detalle"></div>
+        </div>
+      </div>
+      <div class="acciones">
+        <button class="btn" id="b-sortear" type="button">Sortear</button>
+        <button class="btn ghost" id="b-deshacer" type="button" hidden>Deshacer último (no estaba)</button>
+      </div>
+    </section>
+    <aside>
+      <h2>Ganadores</h2>
+      <div class="lista" id="lista"></div>
+    </aside>
+  </main>
+  <footer>
+    <span id="fuente">Cargando inscritos…</span>
+    <span class="sp"></span>
+    <label><input type="checkbox" id="porPareja"> Sortear por pareja</label>
+    <button type="button" id="b-recargar">Actualizar inscritos</button>
+    <button type="button" id="b-reiniciar">Reiniciar sorteo</button>
+  </footer>
+</div>
+
+<script>
+(function () {
+'use strict';
+var URL_INS = 'https://script.google.com/macros/s/AKfycbzDysyJtPm8Eq5ceKDzKGWwkpnwVljiyUdQ7LNx0LFL--KDYE9KU3ifJc7Ww5lswwtG/exec';
+var K_LISTA = 'dragonrush-sorteo-lista', K_EST = 'dragonrush-sorteo-estado';
+// premios de la noche: cada auspiciante sortea en su propio grupo
+var PREMIOS = [
+  { id: 'polylepis', nombre: 'Polylepis Lodge', logo: '../img/auspiciantes/polylepis-lodge.jpg' },
+  { id: 'tunas', nombre: 'Tunas & Cabras', logo: '../img/auspiciantes/tunas-y-cabras.jpg' }
+];
+
+function $(id) { return document.getElementById(id); }
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+function leer(k, d) { try { var v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }
+function guardar(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+
+var parejas = leer(K_LISTA, []);                                   // [{n, a, b, cat}]
+var est = leer(K_EST, { premio: PREMIOS[0].id, ganadores: [], porPareja: false });   // ganadores: [{premio, id, nombre, extra}]
+var girando = false;
+
+// participantes: una entrada por persona (o por pareja), sin los que ya ganaron
+function participantes() {
+  var out = [];
+  parejas.forEach(function (p) {
+    if (est.porPareja) out.push({ id: 'p' + p.n, nombre: p.a + ' y ' + p.b, extra: 'Pareja ' + p.n + ' · ' + p.cat });
+    else [p.a, p.b].forEach(function (x, i) { if (x) out.push({ id: 'p' + p.n + '-' + i, nombre: x, extra: 'Pareja ' + p.n + ' · con ' + (i ? p.a : p.b) }); });
+  });
+  var ya = {}; est.ganadores.forEach(function (g) { ya[g.id] = 1; if (/^p\d+$/.test(g.id)) { ya[g.id + '-0'] = 1; ya[g.id + '-1'] = 1; } else ya[g.id.split('-')[0]] = 1; });
+  return out.filter(function (x) { return !ya[x.id]; });
+}
+
+function pintarPremios() {
+  $('premios').innerHTML = PREMIOS.map(function (p) {
+    var n = est.ganadores.filter(function (g) { return g.premio === p.id; }).length;
+    return '<button type="button" class="premio" data-id="' + p.id + '" aria-pressed="' + (est.premio === p.id) + '"' + (girando ? ' disabled' : '') + '>' +
+      '<span><img src="' + p.logo + '" alt=""></span><span style="all:unset"><b>' + esc(p.nombre) + '</b><small>' + (n ? n + (n === 1 ? ' ganador' : ' ganadores') : 'Sin sortear') + '</small></span></button>';
+  }).join('');
+}
+function pintarLista() {
+  var html = PREMIOS.map(function (p) {
+    var g = est.ganadores.filter(function (x) { return x.premio === p.id; });
+    if (!g.length) return '';
+    return '<div class="grupo"><h3>' + esc(p.nombre) + '</h3>' + g.map(function (x, i) {
+      return '<div class="gan"><i>' + (i + 1) + '</i><span><b>' + esc(x.nombre) + '</b><small>' + esc(x.extra) + '</small></span></div>';
+    }).join('') + '</div>';
+  }).join('');
+  $('lista').innerHTML = html || '<p class="vacio">Aquí aparece cada ganador, con el premio que se llevó.</p>';
+  $('s-bombo').textContent = participantes().length;
+  $('s-gan').textContent = est.ganadores.length;
+  $('b-deshacer').hidden = !est.ganadores.length || girando;
+  $('porPareja').checked = !!est.porPareja;
+  $('porPareja').disabled = est.ganadores.length > 0;      // no se cambia a mitad del sorteo
+}
+function premioNombre(id) { for (var i = 0; i < PREMIOS.length; i++) if (PREMIOS[i].id === id) return PREMIOS[i].nombre; return ''; }
+
+function confeti() {
+  var b = $('bombo'), c = document.createElement('div'); c.className = 'confeti';
+  for (var i = 0; i < 70; i++) {
+    var e = document.createElement('i');
+    e.style.left = Math.random() * 100 + '%';
+    e.style.background = ['#D90429', '#FAFAF7', '#f5b800', '#ff6b81'][i % 4];
+    e.style.animationDuration = (2 + Math.random() * 2.5) + 's';
+    e.style.animationDelay = Math.random() * .6 + 's';
+    c.appendChild(e);
+  }
+  b.appendChild(c); setTimeout(function () { c.remove(); }, 5500);
+}
+// número aleatorio sin sesgo, con la criptografía del navegador
+function azar(n) { var a = new Uint32Array(1), lim = Math.floor(4294967296 / n) * n; do { crypto.getRandomValues(a); } while (a[0] >= lim); return a[0] % n; }
+
+function sortear() {
+  if (girando) return;
+  var pool = participantes();
+  if (!pool.length) { $('tag').textContent = parejas.length ? 'Ya salieron todos' : 'No hay inscritos cargados'; return; }
+  girando = true;
+  var ganador = pool[azar(pool.length)], nom = $('nombre'), t0 = performance.now(), DUR = 4200, ult = 0;
+  $('b-sortear').disabled = true; $('bombo').classList.remove('listo');
+  $('tag').textContent = 'Sorteando · ' + premioNombre(est.premio);
+  $('detalle').textContent = ''; nom.classList.remove('gana'); nom.classList.add('gira');
+  pintarPremios(); pintarLista();
+  (function paso(t) {
+    var p = Math.min(1, (t - t0) / DUR), espera = 45 + 380 * p * p * p;   // empieza rápido y frena
+    if (p < 1) {
+      if (t - ult >= espera) { ult = t; nom.textContent = pool[azar(pool.length)].nombre; }
+      requestAnimationFrame(paso); return;
+    }
+    nom.classList.remove('gira'); void nom.offsetWidth;
+    nom.textContent = ganador.nombre; nom.classList.add('gana');
+    $('detalle').innerHTML = esc(ganador.extra) + ' · gana <b>' + esc(premioNombre(est.premio)) + '</b>';
+    $('tag').textContent = '¡Ganador!';
+    $('bombo').classList.add('listo');
+    est.ganadores.push({ premio: est.premio, id: ganador.id, nombre: ganador.nombre, extra: ganador.extra });
+    guardar(K_EST, est);
+    confeti();
+    girando = false; $('b-sortear').disabled = false;
+    pintarPremios(); pintarLista();
+  })(t0);
+}
+
+function cargar(manual) {
+  $('fuente').textContent = 'Actualizando inscritos…';
+  fetch(URL_INS + '?action=parejas', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
+    if (!j || !j.filas) throw new Error('sin datos');
+    parejas = j.filas.slice(1).map(function (r, i) { return { n: r[1] || String(i + 1), a: r[4], b: r[5], cat: r[6] || 'Mixto' }; }).filter(function (p) { return p.a || p.b; });
+    guardar(K_LISTA, parejas);
+    var h = new Date();
+    $('fuente').textContent = parejas.length + ' parejas inscritas (pago validado) · actualizado ' + h.toLocaleTimeString('es-EC', { hour: '2-digit', minute: '2-digit' });
+    pintarLista();
+  }).catch(function () {
+    $('fuente').textContent = parejas.length ? 'Sin internet: usando la última lista guardada (' + parejas.length + ' parejas)' : 'Sin internet y sin lista guardada: conéctate y presiona «Actualizar inscritos»';
+    if (manual) alert('No se pudo traer la lista de inscritos. Revisa el internet.');
+    pintarLista();
+  });
+}
+
+$('premios').addEventListener('click', function (e) {
+  var b = e.target.closest('.premio'); if (!b || girando) return;
+  est.premio = b.dataset.id; guardar(K_EST, est); pintarPremios();
+  $('tag').textContent = 'Listo para sortear · ' + premioNombre(est.premio);
+});
+$('b-sortear').addEventListener('click', sortear);
+document.addEventListener('keydown', function (e) {
+  if ((e.code === 'Space' || e.key === 'Enter') && e.target.tagName !== 'BUTTON' && e.target.tagName !== 'INPUT') { e.preventDefault(); sortear(); }
+});
+$('b-deshacer').addEventListener('click', function () {
+  var g = est.ganadores[est.ganadores.length - 1]; if (!g) return;
+  if (!confirm('¿Quitar a «' + g.nombre + '» de los ganadores?\nVuelve al bombo y puedes sortear de nuevo ese premio.')) return;
+  est.ganadores.pop(); guardar(K_EST, est);
+  $('nombre').textContent = 'Dragon Rush'; $('nombre').classList.remove('gana'); $('detalle').textContent = '';
+  $('bombo').classList.remove('listo'); $('tag').textContent = 'Listo para sortear · ' + premioNombre(est.premio);
+  pintarPremios(); pintarLista();
+});
+$('porPareja').addEventListener('change', function () { est.porPareja = this.checked; guardar(K_EST, est); pintarLista(); });
+$('b-recargar').addEventListener('click', function () { cargar(true); });
+$('b-reiniciar').addEventListener('click', function () {
+  var t = prompt('Esto borra la lista de ganadores y todos vuelven al bombo.\n\nEscribe REINICIAR para confirmar:');
+  if (!t || t.trim().toUpperCase() !== 'REINICIAR') return;
+  est.ganadores = []; guardar(K_EST, est);
+  $('nombre').textContent = 'Dragon Rush'; $('detalle').textContent = ''; $('bombo').classList.remove('listo');
+  $('tag').textContent = 'Elige el premio y presiona Sortear';
+  pintarPremios(); pintarLista();
+});
+
+pintarPremios(); pintarLista(); cargar(false);
+})();
+</script>
+</body>
+</html>
