@@ -122,7 +122,7 @@ function doGet_(e) {
     const ss = ss_();
     return json_({ ok: true, hoja: ss.getName(), pestañas: ss.getSheets().map(s => s.getName()) });
   }
-  return json_({ ok: true, evento: CONFIG.EVENTO, version: 5 });
+  return json_({ ok: true, evento: CONFIG.EVENTO, version: 6 });
 }
 
 // ---------------------------------------------------------------------------
@@ -356,6 +356,171 @@ function plantilla_(titulo, cuerpo) {
 }
 
 // ---------------------------------------------------------------------------
+// Aviso de la semana: correo y WhatsApp a todos los integrantes de parejas con pago "Validado".
+// Correr desde el editor:
+//   enviarAvisoSemana()  → lo manda a todos (no repite a quien ya lo recibió)
+//   prepararWhatsApp()   → crea la pestaña "Aviso WhatsApp" con un enlace por participante
+// ---------------------------------------------------------------------------
+const AVISO_TEXTO = [
+  '🐉 DRAGON RUSH 2026 🐉',
+  'Llegó la semana. Nos vemos este sábado 28 de noviembre 🔥',
+  '',
+  '📍 Dónde',
+  'Entrada por la puerta principal de la USFQ.',
+  'La mesa de registro está apenas entras al campus, no te puedes perder.',
+  'Punto de encuentro: los cuadrángulos 🏟️',
+  '',
+  '🪪 Lleva tu cédula',
+  'Sin cédula no te dejan entrar. Solo pasa quien esté en la lista de inscritos, así que no la olvides.',
+  '',
+  '⏰ Sé puntual',
+  'El registro cierra a las 8:00 en punto. Si llegas después te pierdes el briefing y te arriesgas a quedarte sin salida.',
+  '',
+  '💧 Lleva tu termo de agua',
+  'Vas a correr por todo el campus, lo vas a necesitar.',
+  '',
+  '📋 El cronograma del sábado',
+  '7:30 – 8:00 → Ingreso y registro. Recibes tu dorsal y tu pasaporte de carrera 🎽',
+  '8:00 – 8:15 → Briefing general. Reglas y cómo funciona cada estación',
+  '8:15 – 8:30 → Calentamiento 💪',
+  '8:45 → ¡ARRANCA LA COMPETENCIA! 🚀',
+  '10:15 → Premiación y sorteo 🏅',
+  '',
+  'El campus es tu pista. Nos vemos el sábado 🐉🔥',
+].join('\n');
+
+// Correo: diseño propio, con logo y sin emojis (WhatsApp usa AVISO_TEXTO tal cual)
+const AVISO_LOGO = 'https://ex6tense.github.io/dragon-rush/img/logo-white.png';
+const AVISO_ASUNTO_CORREO = 'Dragon Rush 2026 · Nos vemos este sábado 28';
+
+function avisoTextoCorreo_() {
+  return AVISO_TEXTO.replace(/[\u{1F000}-\u{1FFFF}\u{2600}-\u{27BF}\u{2300}-\u{23FF}️]/gu, '')
+    .split('\n').map(l => l.trim()).join('\n');
+}
+
+function avisoHtml_() {
+  const F = 'font-family:Arial,Helvetica,sans-serif;';
+  const sec = (t, cuerpo) => `
+    <tr><td style="padding:0 32px 22px">
+      <div style="${F}font-size:12px;font-weight:bold;letter-spacing:2px;text-transform:uppercase;color:#ED1C24;margin-bottom:6px">${t}</div>
+      <div style="${F}font-size:15px;line-height:1.55;color:#101010">${cuerpo}</div>
+    </td></tr>`;
+  const fila = (h, a, ult) => `
+    <tr>
+      <td style="${F}font-size:15px;font-weight:bold;color:#101010;padding:10px 14px 10px 0;white-space:nowrap;vertical-align:top;${ult ? '' : 'border-bottom:1px solid #e3e3e1;'}">${h}</td>
+      <td style="${F}font-size:15px;color:#101010;padding:10px 0;${ult ? '' : 'border-bottom:1px solid #e3e3e1;'}">${a}</td>
+    </tr>`;
+  return `
+<div style="background:#f2f2f1;padding:24px 12px">
+<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="max-width:580px;margin:0 auto;background:#ffffff;border-radius:14px;overflow:hidden;border-collapse:separate">
+  <tr><td style="background:#101010;padding:28px 32px 24px;text-align:center">
+    <img src="${AVISO_LOGO}" width="200" alt="Dragon Rush 2026" style="display:block;margin:0 auto;width:200px;max-width:70%;height:auto;border:0">
+  </td></tr>
+  <tr><td style="background:#ED1C24;padding:18px 32px;text-align:center">
+    <div style="${F}font-size:13px;letter-spacing:2px;text-transform:uppercase;color:#ffffff;opacity:.9">Llegó la semana</div>
+    <div style="${F}font-size:26px;font-weight:bold;color:#ffffff;margin-top:4px">Nos vemos este sábado 28 de noviembre</div>
+  </td></tr>
+  <tr><td style="height:26px;line-height:26px;font-size:0">&nbsp;</td></tr>
+  ${sec('Dónde', 'Entrada por la <b>puerta principal de la USFQ</b>. La mesa de registro está apenas entras al campus, no te puedes perder.<br>Punto de encuentro: <b>los cuadrángulos</b>.')}
+  ${sec('Lleva tu cédula', 'Sin cédula no te dejan entrar. Solo pasa quien esté en la lista de inscritos, así que no la olvides.')}
+  ${sec('Sé puntual', 'El registro cierra a las <b>8:00 en punto</b>. Si llegas después te pierdes el briefing y te arriesgas a quedarte sin salida.')}
+  ${sec('Lleva tu termo de agua', 'Vas a correr por todo el campus, lo vas a necesitar.')}
+  <tr><td style="padding:0 32px 26px">
+    <div style="${F}font-size:12px;font-weight:bold;letter-spacing:2px;text-transform:uppercase;color:#ED1C24;margin-bottom:4px">El cronograma del sábado</div>
+    <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%">
+      ${fila('7:30 – 8:00', 'Ingreso y registro. Recibes tu dorsal y tu pasaporte de carrera.')}
+      ${fila('8:00 – 8:15', 'Briefing general. Reglas y cómo funciona cada estación.')}
+      ${fila('8:15 – 8:30', 'Calentamiento.')}
+      ${fila('8:45', '<b style="color:#ED1C24">¡Arranca la competencia!</b>')}
+      ${fila('10:15', 'Premiación y sorteo.', true)}
+    </table>
+  </td></tr>
+  <tr><td style="background:#101010;padding:22px 32px;text-align:center">
+    <div style="${F}font-size:18px;font-weight:bold;color:#ffffff">El campus es tu pista. Nos vemos el sábado.</div>
+    <div style="${F}font-size:13px;color:#bdbdbd;margin-top:8px">¿Dudas? Escríbenos por Instagram ${CONFIG.INSTAGRAM}</div>
+  </td></tr>
+</table>
+</div>`;
+}
+
+// integrantes de parejas validadas: [{pareja, equipo, nombre, correo, celular}]
+function avisoPersonas_() {
+  const sh = hoja_(HOJA);
+  const n = sh.getLastRow();
+  if (n < 2) return [];
+  const v = sh.getRange(1, 1, n, sh.getLastColumn()).getDisplayValues();
+  const h = v[0].map(x => String(x).trim().toLowerCase());
+  const c = name => h.indexOf(name.toLowerCase());
+  const out = [];
+  v.slice(1).forEach(r => {
+    if (String(r[c('Estado del pago')]).trim() !== 'Validado') return;
+    ['I1', 'I2'].forEach(p => {
+      const nombre = String(r[c(p + ' · Nombre')] || '').trim();
+      if (!nombre) return;
+      out.push({
+        pareja: String(r[c('N.º pareja')] || '').trim(), equipo: String(r[c('Equipo')] || '').trim(), nombre: nombre,
+        correo: String(r[c(p + ' · Correo')] || '').trim().toLowerCase(), celular: String(r[c(p + ' · Celular')] || '').trim(),
+      });
+    });
+  });
+  return out;
+}
+
+function enviarAvisoSemana() {
+  const props = PropertiesService.getScriptProperties();
+  const hechos = JSON.parse(props.getProperty('AVISO_SEMANA_ENVIADOS') || '[]');
+  const ya = new Set(hechos);
+  const correos = [];
+  avisoPersonas_().forEach(p => {
+    if (/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(p.correo) && !ya.has(p.correo) && correos.indexOf(p.correo) < 0) correos.push(p.correo);
+  });
+  const cupo = MailApp.getRemainingDailyQuota();
+  Logger.log(`Por enviar: ${correos.length} · ya enviados antes: ${hechos.length} · cuota de hoy: ${cupo}`);
+  if (correos.length > cupo) throw new Error(`Solo quedan ${cupo} correos hoy y faltan ${correos.length}. Vuelve a correrlo mañana o envía menos.`);
+  const html = avisoHtml_();
+  let ok = 0;
+  correos.forEach(to => {
+    try {
+      MailApp.sendEmail({ to: to, subject: AVISO_ASUNTO_CORREO, body: avisoTextoCorreo_(), htmlBody: html, name: CONFIG.REMITENTE });
+      hechos.push(to); ok++;
+      props.setProperty('AVISO_SEMANA_ENVIADOS', JSON.stringify(hechos));
+    } catch (e) { Logger.log('Falló ' + to + ': ' + e.message); }
+  });
+  Logger.log(`Listo: ${ok} de ${correos.length} correos enviados.`);
+}
+
+function celularWa_(s) {
+  let d = String(s || '').replace(/\D/g, '');
+  if (!d) return '';
+  if (d.startsWith('593')) return d;
+  if (d.length === 10 && d.startsWith('0')) return '593' + d.slice(1);
+  if (d.length === 9 && d.startsWith('9')) return '593' + d;
+  return d; // otro país: se usa tal cual
+}
+
+function prepararWhatsApp() {
+  const ss = ss_();
+  const sh = ss.getSheetByName('Aviso WhatsApp') || ss.insertSheet('Aviso WhatsApp');
+  sh.clear();
+  const texto = encodeURIComponent(AVISO_TEXTO);
+  const filas = avisoPersonas_();
+  sh.getRange(1, 1, 1, 6).setValues([['Pareja', 'Equipo', 'Nombre', 'Celular', 'WhatsApp', 'Enviado']]).setFontWeight('bold');
+  if (filas.length) {
+    sh.getRange(2, 1, filas.length, 4).setValues(filas.map(p => [p.pareja, p.equipo, p.nombre, p.celular]));
+    sh.getRange(2, 5, filas.length, 1).setRichTextValues(filas.map(p => {
+      const num = celularWa_(p.celular);
+      const rt = SpreadsheetApp.newRichTextValue().setText(num ? 'Abrir WhatsApp' : 'Sin celular');
+      return [num ? rt.setLinkUrl(`https://wa.me/${num}?text=${texto}`).build() : rt.build()];
+    }));
+    sh.getRange(2, 6, filas.length, 1).insertCheckboxes();
+  }
+  sh.setFrozenRows(1);
+  sh.autoResizeColumns(1, 6);
+  ss.setActiveSheet(sh);
+  Logger.log(`Pestaña "Aviso WhatsApp" lista con ${filas.length} participantes.`);
+}
+
+// ---------------------------------------------------------------------------
 // Utilidades
 // ---------------------------------------------------------------------------
 // ---------------------------------------------------------------------------
@@ -434,17 +599,26 @@ function parejas_() {
   const head = ['Estado del pago', 'Dorsal', 'Ola', 'Hora de salida', 'I1 · Nombre', 'I2 · Nombre'];
   const sh = hoja_(HOJA);
   const n = sh.getLastRow();
-  if (n < 2) return { ok: true, filas: [head], fuera: 0 };
+  if (n < 2) return { ok: true, filas: [head.concat('Categoría')], fuera: 0 };
   const v = sh.getRange(1, 1, n, sh.getLastColumn()).getDisplayValues();
   const h = v[0].map(x => String(x).trim().toLowerCase());
   const idx = head.map(c => h.indexOf(c.toLowerCase()));
-  const filas = [head];
+  const ic = h.indexOf('categoría'), g1 = h.indexOf('i1 · género'), g2 = h.indexOf('i2 · género');
+  // categoría: la columna "Categoría" si está llena; si no, mujeres / hombres si los dos coinciden, y mixto
+  const categoria = r => {
+    if (ic > -1 && String(r[ic]).trim()) return String(r[ic]).trim();
+    const a = String(g1 > -1 ? r[g1] : '').trim(), b = String(g2 > -1 ? r[g2] : '').trim();
+    if (a === 'Femenino' && b === 'Femenino') return 'Mujeres';
+    if (a === 'Masculino' && b === 'Masculino') return 'Hombres';
+    return 'Mixto';
+  };
+  const filas = [head.concat('Categoría')];
   let fuera = 0;
   v.slice(1).forEach(r => {
     const f = idx.map(i => (i < 0 ? '' : String(r[i]).trim()));
     if (!f[4] && !f[5]) return;
     if (f[0] !== 'Validado') { fuera++; return; }
-    filas.push(f);
+    filas.push(f.concat(categoria(r)));
   });
   return { ok: true, filas: filas, fuera: fuera };
 }

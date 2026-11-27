@@ -58,8 +58,8 @@
   .plist .d{font-family:var(--f-display);font-size:22px;text-align:center}
   .plist .n{font-size:13px;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .chip{font-family:var(--f-mono);font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:3px 8px;border-radius:99px;background:var(--gray);color:var(--mid);white-space:nowrap}
-  .chip.pub{background:var(--ok);color:#fff}.chip.bor{background:#ffe9b0;color:#6b4a00}.chip.out{background:var(--black);color:#fff}
-  .plist button.sel .chip:not(.pub):not(.bor){background:#444;color:#fff}
+  .chip.fin{background:var(--ok);color:#fff}.chip.bor{background:#ffe9b0;color:#6b4a00}.chip.out{background:var(--black);color:#fff}
+  .plist button.sel .chip:not(.fin):not(.bor){background:#444;color:#fff}
 
   .work{overflow:auto;padding:22px 26px 40px}
   .empty{max-width:640px;margin:8vh auto;text-align:center}
@@ -77,7 +77,9 @@
   .phead h2{margin:0;font-size:24px;line-height:1.2}
   .phead .meta{font-family:var(--f-mono);font-size:13px;color:var(--mid);margin-top:4px}
   .phead .sp{flex:1}
-  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px;max-width:520px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px;max-width:620px}
+  .catsel{font-family:var(--f-mono);font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mid);display:flex;align-items:center;gap:8px}
+  .catsel select{font:700 15px var(--f-body);text-transform:none;letter-spacing:0;padding:8px 10px;border:2px solid var(--line);border-radius:10px;background:var(--white);color:var(--black)}
   .f label{display:block;font-weight:700;font-size:14px;margin-bottom:5px}
   .f small{display:block;color:var(--mid);font-size:12px;margin-top:4px}
   .t{width:100%;font-family:var(--f-mono);font-size:24px;font-weight:700;padding:9px 12px;border:2px solid var(--line);border-radius:12px;background:var(--white);text-align:center}
@@ -125,29 +127,25 @@
   .pub-stat b{display:block;font-family:var(--f-display);font-weight:400;font-size:5.4vh}
   .pub-stat span{font-family:var(--f-mono);font-size:1.7vh;font-weight:700;letter-spacing:.1em;text-transform:uppercase}
   .pub-clock{font-family:var(--f-display);font-size:6.2vh;background:var(--black);padding:.6vh 1.4vw;border-radius:1.4vh;min-width:13vw;text-align:center}
-  .pub-main{display:grid;grid-template-columns:1fr 27vw;gap:1.6vw;padding:1.8vh 2.4vw;min-height:0}
-  .board{display:grid;grid-template-rows:auto 1fr auto;min-height:0}
-  .board-head,.row{display:grid;grid-template-columns:9vw 9vw 1fr 15vw;align-items:center;gap:1vw}
-  .board-head{font-family:var(--f-mono);font-size:1.9vh;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#a9a9a3;padding:0 1.2vw 1vh}
+  .pub-main{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.4vw;padding:1.6vh 2vw;min-height:0}
+  .board{display:grid;grid-template-rows:auto auto 1fr auto;min-height:0;min-width:0}
+  .cat-title{display:flex;align-items:baseline;gap:.8vw;font-family:var(--f-display);font-weight:400;font-size:5vh;text-transform:uppercase;line-height:1;margin:0 0 1vh;padding-bottom:1vh;border-bottom:.5vh solid var(--red)}
+  .cat-title small{margin-left:auto;font-family:var(--f-mono);font-size:1.7vh;font-weight:700;letter-spacing:.08em;color:#a9a9a3}
+  .board-head,.row{display:grid;grid-template-columns:3.4vw 4.4vw minmax(0,1fr) auto;align-items:center;gap:.7vw}
+  .board-head{font-family:var(--f-mono);font-size:1.45vh;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#a9a9a3;padding:0 .9vw .8vh}
   .board-head span:last-child,.row .tm{text-align:right}
   .rows{min-height:0;overflow:hidden;display:grid;align-content:start;gap:.9vh}
-  .row{background:#1b1b19;border-radius:1.4vh;padding:0 1.2vw;height:var(--rh,8vh)}
-  .row .pos{font-family:var(--f-display);font-size:calc(var(--rh,8vh)*.62);line-height:1}
-  .row .dor{font-family:var(--f-display);font-size:calc(var(--rh,8vh)*.5);line-height:1;background:var(--white);color:var(--black);border-radius:1vh;text-align:center;padding:.5vh 0}
-  .row .nm{font-size:calc(var(--rh,8vh)*.36);font-weight:800;line-height:1.1;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
-  .row .tm{font-family:var(--f-display);font-size:calc(var(--rh,8vh)*.62);line-height:1;font-variant-numeric:tabular-nums}
+  .row{background:#1b1b19;border-radius:1.4vh;padding:0 .9vw;height:var(--rh,8vh)}
+  .row .pos{font-family:var(--f-display);font-size:calc(var(--rh,8vh)*.56);line-height:1;text-align:center}
+  .row .dor{font-family:var(--f-display);font-size:calc(var(--rh,8vh)*.44);line-height:1;background:var(--white);color:var(--black);border-radius:1vh;text-align:center;padding:.5vh 0}
+  .row .nm{font-size:calc(var(--rh,8vh)*.27);font-weight:800;line-height:1.12;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+  .row .tm{font-family:var(--f-display);font-size:calc(var(--rh,8vh)*.5);line-height:1;font-variant-numeric:tabular-nums}
   .row.p1{background:var(--red)}
   .row.p2,.row.p3{background:#2b2b28;box-shadow:inset .6vw 0 0 var(--red)}
   .row.run{background:#161614;box-shadow:inset 0 0 0 2px #2f2f2b}
-  .row.run .pos{font-size:calc(var(--rh,8vh)*.3);color:var(--red)}
-  .row.run .nm{display:flex;flex-direction:column;justify-content:center;gap:calc(var(--rh,8vh)*.06)}
-  .row.run .n1{font-size:calc(var(--rh,8vh)*.3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .row.run .prog{display:flex;align-items:center;gap:.5vw;font-family:var(--f-mono);font-weight:700;font-size:calc(var(--rh,8vh)*.19);color:#bdbdb8;text-transform:uppercase;letter-spacing:.06em}
-  .row.run .prog i{width:calc(var(--rh,8vh)*.17);height:calc(var(--rh,8vh)*.17);border-radius:50%;border:2px solid #6a6a64;flex:none}
-  .row.run .prog i.on{background:var(--white);border-color:var(--white)}
-  .row.run .prog i.pen{background:var(--red);border-color:var(--red)}
-  .row.run .prog em{font-style:normal;margin-left:.4vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .row.run .tm{color:#e9e9e4}
+  .row.run .pos{font-size:calc(var(--rh,8vh)*.3);color:var(--red);animation:pulse 1.4s ease-in-out infinite}
+  .row.run .tm{color:#bdbdb8}
+  .row.run .tm small{display:block;font-family:var(--f-mono);font-size:calc(var(--rh,8vh)*.15);font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--red);margin-bottom:.4vh}
   .row.out{background:transparent;border:2px dashed #45453f}
   .row.out .pos{font-size:calc(var(--rh,8vh)*.3);font-family:var(--f-mono);font-weight:700;color:#bdbdb8}
   .row.out .tm{font-size:calc(var(--rh,8vh)*.3);font-family:var(--f-mono);font-weight:700;color:#bdbdb8;text-transform:uppercase;letter-spacing:.06em}
@@ -156,22 +154,15 @@
   .board-empty{display:grid;place-content:center;text-align:center;height:100%}
   .board-empty b{font-family:var(--f-display);font-weight:400;font-size:9vh;text-transform:uppercase;line-height:1}
   .board-empty span{font-size:3vh;color:#bdbdb8;margin-top:1.4vh}
-  .lane{display:grid;grid-template-rows:auto 1fr auto auto;gap:1.2vh;min-height:0}
-  .lane h2{font-family:var(--f-display);font-weight:400;font-size:3.8vh;text-transform:uppercase;margin:0;display:flex;align-items:center;gap:.8vw}
-  .lane h2 i{width:1.6vh;height:1.6vh;border-radius:50%;background:var(--red);animation:pulse 1.4s ease-in-out infinite}
-  .lane h2 small{font-family:var(--f-mono);font-size:1.8vh;color:#a9a9a3;margin-left:auto;font-weight:700}
   @keyframes pulse{50%{opacity:.25}}
-  .chips{display:grid;grid-template-columns:repeat(4,1fr);gap:.8vh;align-content:start;overflow:hidden;min-height:0}
-  .dchip{font-family:var(--f-display);font-size:4.2vh;line-height:1;text-align:center;padding:1vh 0;border-radius:1.2vh;background:var(--white);color:var(--black)}
-  .dchip.wait{background:transparent;color:#8a8a84;border:2px solid #45453f}
-  .lane .none{font-size:2.2vh;color:#8a8a84}
   .pub-foot{background:var(--white);overflow:hidden;display:grid;grid-template-columns:auto 1fr;align-items:center;gap:1.6vw;padding:1.2vh 2.4vw;border-top:.8vh solid var(--red)}
   .pub-foot > span{font-family:var(--f-mono);font-size:1.35vh;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--black);writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap}
   .logos{display:flex;align-items:center;justify-content:space-around;gap:1.2vw;height:100%;min-height:0;min-width:0}
   .logos img{flex:0 1 auto;min-width:0;max-height:7.6vh;max-width:9.6vw;width:auto;height:auto;object-fit:contain}
   .logos img.main{max-height:10vh;max-width:12.5vw}
   .logos img.dark{border-radius:1vh}
-  @media (prefers-reduced-motion:reduce){.lane h2 i{animation:none}}
+  .board-empty.sm b{font-size:4.4vh}.board-empty.sm span{font-size:2vh}
+  @media (prefers-reduced-motion:reduce){.row.run .pos{animation:none}}
 </style>
 </head>
 <body>
@@ -214,21 +205,10 @@
     <span class="sp"></span>
     <div class="pub-stat"><b id="s-meta">0</b><span>En meta</span></div>
     <div class="pub-stat"><b id="s-carrera">0</b><span>En carrera</span></div>
+    <div class="pub-stat"><b id="s-salir">0</b><span>Por salir</span></div>
     <div class="pub-clock" id="clock">--:--:--</div>
   </header>
-  <div class="pub-main">
-    <section class="board">
-      <div class="board-head"><span>Puesto</span><span>Dorsal</span><span>Pareja</span><span>Tiempo</span></div>
-      <div class="rows" id="rows"></div>
-      <div class="board-foot"><span id="page-info"></span><span class="dots" id="dots"></span></div>
-    </section>
-    <aside class="lane">
-      <h2><i></i>En carrera <small id="n-carrera"></small></h2>
-      <div class="chips" id="chips-carrera"></div>
-      <h2 style="color:#a9a9a3">Por salir <small id="n-salir"></small></h2>
-      <div class="chips" id="chips-salir" style="max-height:22vh"></div>
-    </aside>
-  </div>
+  <div class="pub-main" id="cats"></div>
   <footer class="pub-foot">
     <span>Auspiciantes</span>
     <div class="logos">
@@ -252,9 +232,8 @@
 /* ============================== DATOS ============================== */
 var KEY = 'dragonrush-resultados-v1';
 var INSCRIPCIONES = 'https://script.google.com/macros/s/AKfycbzDysyJtPm8Eq5ceKDzKGWwkpnwVljiyUdQ7LNx0LFL--KDYE9KU3ifJc7Ww5lswwtG/exec';  // Apps Script de la hoja de inscripciones
-var EST = ['Fútbol', 'Puntería', 'Vóley', 'Resistencia'];
-var PEN_SEG = 60;                    // penalización por estación no completada
-var OLA1 = 8 * 3600 + 30 * 60;       // ola 1 sale 8:30
+var CATS = [['mujeres', 'Mujeres'], ['hombres', 'Hombres'], ['mixto', 'Mixto']];
+var OLA1 = 8 * 3600 + 45 * 60;       // ola 1 sale 8:45
 var OLA_GAP = 180;                   // cada ola, 3 minutos después
 
 function load() {
@@ -270,11 +249,19 @@ function save() {
   localStorage.setItem(KEY, JSON.stringify(db));
   sync.marcar();
 }
-function nueva(d, n1, n2, ola, salida) {
-  return { d: d, n1: n1, n2: n2, ola: ola, salida: salida, salidaManual: false, llegada: '',
-    est: [0, 1, 2, 3].map(function () { return { lleg: '', emp: '', pen: false }; }),
-    estado: 'ok', publicado: false };
+// salida y llegada se digitan; "prog" es la salida programada de su ola (solo de referencia)
+function nueva(d, n1, n2, ola, prog, cat) {
+  return { d: d, n1: n1, n2: n2, ola: ola, prog: prog, cat: cat || 'mixto', salida: '', salidaManual: false, llegada: '', estado: 'ok' };
 }
+// "Mujeres" / "Femenino" → mujeres · "Hombres" / "Masculino" → hombres · lo demás → mixto
+function normCat(v) {
+  v = String(v || '').toLowerCase();
+  if (/^(mujer|femen)/.test(v)) return 'mujeres';
+  if (/^(hombre|mascul|varon)/.test(v)) return 'hombres';
+  return 'mixto';
+}
+function catDe(p) { return p.cat === 'mujeres' || p.cat === 'hombres' ? p.cat : 'mixto'; }
+function catNombre(k) { for (var i = 0; i < CATS.length; i++) if (CATS[i][0] === k) return CATS[i][1]; return 'Mixto'; }
 function lista() { return Object.keys(db.parejas).map(function (k) { return db.parejas[k]; }).sort(function (a, b) { return a.d - b.d; }); }
 
 /* ============================== EN LÍNEA (Google) ============================== */
@@ -383,69 +370,43 @@ function fmtDur(sec) {                // duración
 function salidaDeOla(ola) { return fmtHora(OLA1 + (ola - 1) * OLA_GAP); }
 
 /* ============================== FÓRMULA ============================== */
-// tiempo final = llegada − salida + penalizaciones − espera
+// tiempo final = llegada − salida
 function calc(p) {
-  var r = { err: [], warn: [], bad: {}, bruto: null, espera: 0, pens: 0, final: null };
+  var r = { err: [], bad: {}, final: null };
   var sal = parseHora(p.salida), lle = parseHora(p.llegada);
-  if (sal == null) { r.err.push('La hora de salida no es válida.'); r.bad.salida = 1; }
-  if (!p.llegada) { r.err.push('Falta la hora de llegada a la meta.'); r.bad.llegada = 1; }
-  else if (lle == null) { r.err.push('La hora de llegada no se entiende (ej.: 914 = 9:14).'); r.bad.llegada = 1; }
+  if (p.salida && sal == null) { r.err.push('La hora de salida no se entiende (ej.: 845 = 8:45).'); r.bad.salida = 1; }
+  if (p.llegada && lle == null) { r.err.push('La hora de llegada no se entiende (ej.: 914 = 9:14).'); r.bad.llegada = 1; }
+  if (p.llegada && !p.salida) { r.err.push('Falta la hora de salida: sin ella no hay tiempo.'); r.bad.salida = 1; }
   if (sal != null && lle != null) {
     if (lle <= sal) { r.err.push('La llegada (' + fmtHora(lle) + ') es antes o igual que la salida (' + fmtHora(sal) + ').'); r.bad.llegada = 1; }
-    else r.bruto = lle - sal;
-  }
-  p.est.forEach(function (e, i) {
-    var a = parseHora(e.lleg), b = parseHora(e.emp), n = (i + 1) + ' ' + EST[i];
-    if (e.pen) r.pens++;
-    if (e.lleg && a == null) { r.err.push('Estación ' + n + ': la hora "llegó" no se entiende.'); r.bad['lleg' + i] = 1; }
-    if (e.emp && b == null) { r.err.push('Estación ' + n + ': la hora "empezó" no se entiende.'); r.bad['emp' + i] = 1; }
-    if (!e.lleg) { r.warn.push('Estación ' + n + ': falta la hora en que llegó.'); r.miss = 1; }
-    if (!e.emp) { r.warn.push('Estación ' + n + ': falta la hora en que empezó.'); r.miss = 1; }
-    if (a != null && b != null) {
-      if (b < a) { r.err.push('Estación ' + n + ': empezó (' + fmtHora(b) + ') antes de llegar (' + fmtHora(a) + ').'); r.bad['emp' + i] = 1; }
-      else r.espera += b - a;
-    }
-    [['lleg', a], ['emp', b]].forEach(function (x) {
-      if (x[1] == null) return;
-      if (sal != null && x[1] < sal) { r.err.push('Estación ' + n + ': hay una hora anterior a la salida.'); r.bad[x[0] + i] = 1; }
-      if (lle != null && x[1] > lle) { r.err.push('Estación ' + n + ': hay una hora posterior a la llegada a la meta.'); r.bad[x[0] + i] = 1; }
-    });
-  });
-  if (r.bruto != null) {
-    r.final = r.bruto + r.pens * PEN_SEG - r.espera;
-    if (r.final <= 0) { r.err.push('El tiempo final da cero o negativo: revisa las horas.'); r.final = null; }
+    else r.final = lle - sal;
   }
   return r;
 }
-function tieneDatos(p) { return !!(p.llegada || p.est.some(function (e) { return e.lleg || e.emp || e.pen; })); }
+function tieneDatos(p) { return !!(p.salida || p.llegada); }
 
 // En vivo: cada dato cuenta apenas se escribe, no hay paso de "publicar".
 function terminada(p) { if (p.estado !== 'ok') return null; var c = calc(p); return c.final != null && !c.err.length ? c.final : null; }
-// Avance en el circuito según lo que ya se digitó de cada estación
-function progreso(p) {
-  var n = 0, label = 'En el circuito';
-  p.est.forEach(function (e, i) {
-    if (!(e.lleg || e.emp || e.pen)) return;
-    n++;
-    label = e.pen ? 'Pasó ' + EST[i] : (e.emp ? 'En ' + EST[i] : 'Esperando en ' + EST[i]);
-  });
-  return { n: n, label: label };
-}
-// Clasificación: en meta con tiempo, de menor a mayor. Empates comparten puesto.
+function enCarrera(p) { return p.estado === 'ok' && terminada(p) == null && parseHora(p.salida) != null; }
+// Clasificación por categoría: en meta con tiempo, de menor a mayor. Empates comparten puesto.
 function clasificacion() {
-  var fin = [], out = [], carrera = [], salir = [], ahora = new Date();
-  var now = ahora.getHours() * 3600 + ahora.getMinutes() * 60 + ahora.getSeconds();
+  var fin = [], out = [], carrera = [], salir = [];
   lista().forEach(function (p) {
     if (p.estado !== 'ok') { out.push(p); return; }
     var t = terminada(p);
-    if (t != null) { fin.push({ p: p, t: t }); return; }
-    var s = parseHora(p.salida);
-    (s != null && (now >= s || tieneDatos(p)) ? carrera : salir).push(p);
+    if (t != null) fin.push({ p: p, t: t });
+    else if (enCarrera(p)) carrera.push(p);
+    else salir.push(p);
   });
-  carrera.sort(function (a, b) { return progreso(b).n - progreso(a).n || (parseHora(a.salida) || 0) - (parseHora(b.salida) || 0) || a.d - b.d; });
+  carrera.sort(function (a, b) { return parseHora(a.salida) - parseHora(b.salida) || a.d - b.d; });
   fin.sort(function (a, b) { return a.t - b.t || a.p.d - b.p.d; });
-  fin.forEach(function (x, i) { x.pos = i && fin[i - 1].t === x.t ? fin[i - 1].pos : i + 1; });
-  return { fin: fin, out: out, carrera: carrera, salir: salir };
+  var cats = {};
+  CATS.forEach(function (c) { cats[c[0]] = { fin: [], carrera: [], out: [], salir: [] }; });
+  fin.forEach(function (x) { var f = cats[catDe(x.p)].fin, prev = f[f.length - 1]; x.pos = prev && prev.t === x.t ? prev.pos : f.length + 1; f.push(x); });
+  carrera.forEach(function (p) { cats[catDe(p)].carrera.push(p); });
+  out.forEach(function (p) { cats[catDe(p)].out.push(p); });
+  salir.forEach(function (p) { cats[catDe(p)].salir.push(p); });
+  return { fin: fin, out: out, carrera: carrera, salir: salir, cats: cats };
 }
 
 /* ============================== CSV ============================== */
@@ -476,6 +437,13 @@ function desdeInscripciones(rows) {
   var c1 = col('i1 nombre'), c2 = col('i2 nombre');
   if (c1 < 0 || c2 < 0) return null;
   var ce = col('estado del pago'), cd = col('dorsal'), co = col('ola'), cs = h.indexOf('hora de salida') > -1 ? h.indexOf('hora de salida') : col('salida');
+  var cc = col('categoria'), g1 = col('i1 genero'), g2 = col('i2 genero');
+  // categoría: la columna "Categoría" si está llena; si no, el género de los dos integrantes
+  function categoria(r) {
+    if (cc > -1 && r[cc]) return normCat(r[cc]);
+    var a = g1 > -1 ? normCat(r[g1]) : '', b = g2 > -1 ? normCat(r[g2]) : '';
+    return a && a === b ? a : 'mixto';
+  }
   var out = [], fuera = 0, usados = {}, sig = 1;
   var filas = rows.slice(1).filter(function (r) {
     if (!r[c1] && !r[c2]) return false;
@@ -488,7 +456,7 @@ function desdeInscripciones(rows) {
     if (isNaN(d)) { while (usados[sig]) sig++; d = sig; usados[d] = 1; }
     var ola = co > -1 ? parseInt(r[co], 10) : NaN;
     if (isNaN(ola)) ola = Math.ceil(d / 2);
-    out.push([String(d), r[c1], r[c2], String(ola), cs > -1 ? r[cs] : '']);
+    out.push([String(d), r[c1], r[c2], String(ola), cs > -1 ? r[cs] : '', categoria(r)]);
   });
   return { rows: out, fuera: fuera };
 }
@@ -506,10 +474,13 @@ function importar(text, filas) {
     if (isNaN(ola) || ola < 1) { errs.push('Fila ' + (i + 1) + ' (dorsal ' + d + '): falta el número de ola.'); return; }
     var hs = r[4] ? parseHora(r[4]) : null;
     if (r[4] && hs == null) errs.push('Fila ' + (i + 1) + ' (dorsal ' + d + '): no entendí la hora "' + r[4] + '", usé la de la ola.');
-    var salida = hs != null ? fmtHora(hs) : salidaDeOla(ola);
+    var prog = hs != null ? fmtHora(hs) : salidaDeOla(ola), cat = normCat(r[5]);
     var p = db.parejas[d];
-    if (p) { p.n1 = r[1] || p.n1; p.n2 = r[2] || p.n2; p.ola = ola; if (!p.salidaManual) p.salida = salida; }
-    else db.parejas[d] = nueva(d, r[1] || '', r[2] || '', ola, salida);
+    if (p) {
+      p.n1 = r[1] || p.n1; p.n2 = r[2] || p.n2; p.ola = ola; p.prog = prog; if (r[5]) p.cat = cat;
+      if (!p.salidaManual && !p.llegada) p.salida = '';      // la salida ya no se rellena sola: se digita
+    }
+    else db.parejas[d] = nueva(d, r[1] || '', r[2] || '', ola, prog, cat);
     n++;
   });
   if (n) save();
@@ -517,23 +488,15 @@ function importar(text, filas) {
 }
 function csvCell(v) { v = String(v == null ? '' : v); return /[";\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
 function exportar() {
-  var cl = clasificacion(), pos = {};
+  var cl = clasificacion(), pos = {}, ci = {};
   cl.fin.forEach(function (x) { pos[x.p.d] = x.pos; });
-  var head = ['Puesto', 'Dorsal', 'Integrante 1', 'Integrante 2', 'Ola', 'Estado', 'Publicado', 'Salida', 'Llegada'];
-  EST.forEach(function (e, i) { head.push('E' + (i + 1) + ' ' + e + ' llegó', 'E' + (i + 1) + ' empezó', 'E' + (i + 1) + ' espera', 'E' + (i + 1) + ' penalización'); });
-  head.push('Tiempo bruto', 'Espera total', 'Penalizaciones', 'Penalización total', 'Tiempo final', 'Tiempo final (segundos)');
-  var orden = lista().sort(function (a, b) { return (pos[a.d] || 999) - (pos[b.d] || 999) || a.d - b.d; });
+  CATS.forEach(function (c, i) { ci[c[0]] = i; });
+  var head = ['Categoría', 'Puesto en categoría', 'Dorsal', 'Integrante 1', 'Integrante 2', 'Ola', 'Estado', 'Salida', 'Llegada', 'Tiempo final', 'Tiempo final (segundos)'];
+  var orden = lista().sort(function (a, b) { return ci[catDe(a)] - ci[catDe(b)] || (pos[a.d] || 999) - (pos[b.d] || 999) || a.d - b.d; });
   var lines = [head].concat(orden.map(function (p) {
-    var c = calc(p), ok = p.estado === 'ok';
-    var estado = p.estado === 'dnf' ? 'No terminó' : p.estado === 'dsq' ? 'Descalificada' : (c.final != null && !c.err.length ? 'Terminó' : 'Sin resultado');
-    var row = [pos[p.d] || '', p.d, p.n1, p.n2, p.ola, estado, tieneDatos(p) || p.estado !== 'ok' ? 'Sí' : 'No', p.salida, p.llegada];
-    p.est.forEach(function (e) {
-      var a = parseHora(e.lleg), b = parseHora(e.emp);
-      row.push(e.lleg, e.emp, a != null && b != null && b >= a ? fmtDur(b - a) : '', e.pen ? 'Sí' : 'No');
-    });
-    row.push(ok && c.bruto != null ? fmtDur(c.bruto) : '', fmtDur(c.espera), c.pens, fmtDur(c.pens * PEN_SEG),
-      ok && c.final != null && !c.err.length ? fmtDur(c.final) : '', ok && c.final != null && !c.err.length ? c.final : '');
-    return row;
+    var t = terminada(p);
+    var estado = p.estado === 'dnf' ? 'No terminó' : p.estado === 'dsq' ? 'Descalificada' : t != null ? 'Terminó' : enCarrera(p) ? 'En carrera' : 'Sin salir';
+    return [catNombre(catDe(p)), pos[p.d] || '', p.d, p.n1, p.n2, p.ola, estado, p.salida, p.llegada, t != null ? fmtDur(t) : '', t != null ? t : ''];
   }));
   var csv = '﻿' + lines.map(function (r) { return r.map(csvCell).join(';'); }).join('\r\n');
   var a = document.createElement('a'), now = new Date();
@@ -561,14 +524,14 @@ if (vista === 'captura') (function () {
   function chip(p) {
     if (p.estado === 'dnf') return '<span class="chip out">No terminó</span>';
     if (p.estado === 'dsq') return '<span class="chip out">Descalif.</span>';
-    if (terminada(p) != null) return '<span class="chip pub">En meta</span>';
-    if (tieneDatos(p)) return '<span class="chip bor">En carrera</span>';
+    if (terminada(p) != null) return '<span class="chip fin">En meta</span>';
+    if (enCarrera(p)) return '<span class="chip bor">En carrera</span>';
     return '<span class="chip">Pendiente</span>';
   }
   function renderLista() {
     var l = lista(), pub = 0, bor = 0, out = 0;
     $('plist').innerHTML = l.map(function (p) {
-      if (p.estado !== 'ok') out++; else if (terminada(p) != null) pub++; else if (tieneDatos(p)) bor++;
+      if (p.estado !== 'ok') out++; else if (terminada(p) != null) pub++; else if (enCarrera(p)) bor++;
       return '<li><button type="button" data-d="' + p.d + '"' + (sel === p.d ? ' class="sel"' : '') + '><span class="d">' + p.d + '</span><span class="n">' + esc(p.n1) + '<br>' + esc(p.n2) + '</span>' + chip(p) + '</button></li>';
     }).join('');
     $('c-tot').textContent = l.length; $('c-pub').textContent = pub; $('c-bor').textContent = bor; $('c-out').textContent = out;
@@ -580,32 +543,27 @@ if (vista === 'captura') (function () {
     var hay = lista().length;
     $('work').innerHTML = hay
       ? '<div class="empty"><h2>Escribe un dorsal</h2><p>Escribe el número de dorsal a la izquierda y presiona <kbd>Enter</kbd> para cargar esa pareja.</p></div>'
-      : '<div class="empty"><h2>Carga las parejas</h2><p>Sube el CSV con las columnas <b>dorsal, integrante 1, integrante 2, ola, hora de salida</b>, o trae las parejas con pago validado directo de la hoja de inscripciones. Si la hora de salida viene vacía, se calcula con la ola (ola 1 = 8:30, cada ola 3 minutos después).</p>' +
+      : '<div class="empty"><h2>Carga las parejas</h2><p>Sube el CSV con las columnas <b>dorsal, integrante 1, integrante 2, ola, hora de salida</b>, o trae las parejas con pago validado directo de la hoja de inscripciones. La categoría (mujeres, hombres o mixto) sale del género de los dos integrantes.</p>' +
         '<div class="acts"><button class="btn red" type="button" id="e-traer">Traer inscripciones</button><button class="btn ghost" type="button" id="e-import">Cargar CSV</button><button class="btn ghost" type="button" id="e-demo">Cargar 40 parejas de prueba</button></div>' +
         '<p style="margin-top:18px;font-size:13px;color:var(--mid)">Las parejas de prueba sirven para ensayar. Antes del evento usa «Borrar todo» y carga el CSV real.</p></div>';
   }
   function renderPareja() {
     var p = db.parejas[sel]; if (!p) { renderVacio(); return; }
     var h = '<form class="card" id="pf" novalidate autocomplete="off">' +
-      '<div class="phead"><div class="num">' + p.d + '</div><div><h2>' + esc(p.n1) + '<br>' + esc(p.n2) + '</h2><div class="meta">Ola ' + p.ola + ' · salida programada ' + salidaDeOla(p.ola) + '</div></div><span class="sp"></span><div id="badge"></div></div>' +
+      '<div class="phead"><div class="num">' + p.d + '</div><div><h2>' + esc(p.n1) + '<br>' + esc(p.n2) + '</h2><div class="meta">Ola ' + p.ola + ' · salida programada ' + esc(p.prog || salidaDeOla(p.ola)) + '</div></div><span class="sp"></span>' +
+        '<label class="catsel">Categoría <select id="cat" tabindex="-1">' + CATS.map(function (c) { return '<option value="' + c[0] + '"' + (catDe(p) === c[0] ? ' selected' : '') + '>' + c[1] + '</option>'; }).join('') + '</select></label><div id="badge"></div></div>' +
       '<div class="grid2">' +
-        '<div class="f"><label for="llegada">Hora de llegada a la meta</label>' + tfield('llegada', p.llegada, 'big', 'Hora de llegada a la meta') + '<small>Ej.: <b>914</b> = 9:14 · <b>91432</b> = 9:14:32</small></div>' +
-        '<div class="f"><label for="salida">Hora de salida real</label><input class="t" id="salida" value="' + esc(p.salida) + '" inputmode="numeric" autocomplete="off" maxlength="8" tabindex="-1"><small>Cámbiala solo si salió en otra ola.</small></div>' +
+        '<div class="f"><label for="salida">Hora de salida</label>' + tfield('salida', p.salida, 'big', 'Hora de salida') + '<small>Ej.: <b>845</b> = 8:45 · <b>84530</b> = 8:45:30</small></div>' +
+        '<div class="f"><label for="llegada">Hora de llegada a la meta</label>' + tfield('llegada', p.llegada, 'big', 'Hora de llegada a la meta') + '<small>Déjala vacía mientras siguen en carrera.</small></div>' +
       '</div>' +
-      '<table class="est"><thead><tr><th>Estación</th><th>Llegó</th><th>Empezó</th><th>Espera</th><th>No completó</th></tr></thead><tbody>' +
-      EST.map(function (n, i) {
-        var e = p.est[i];
-        return '<tr><td class="name"><span>' + (i + 1) + '</span>' + n + '</td><td>' + tfield('lleg' + i, e.lleg, '', n + ': hora en que llegó') + '</td><td>' + tfield('emp' + i, e.emp, '', n + ': hora en que empezó') + '</td><td class="w" id="w' + i + '">–</td>' +
-          '<td><label class="pen"><input type="checkbox" id="pen' + i + '"' + (e.pen ? ' checked' : '') + '>+1:00</label></td></tr>';
-      }).join('') + '</tbody></table>' +
       '<div class="estado" role="radiogroup" aria-label="Estado de la pareja">' +
         [['ok', 'Terminó la carrera'], ['dnf', 'No terminó'], ['dsq', 'Descalificada']].map(function (o) {
           return '<label><input type="radio" name="estado" value="' + o[0] + '"' + (p.estado === o[0] ? ' checked' : '') + '><span>' + o[1] + '</span></label>';
         }).join('') + '</div>' +
-      '<div class="calc"><div><span>Llegada − salida</span><b id="k-bruto">–</b></div><div><span>+ Penalización</span><b id="k-pen">–</b></div><div><span>− Espera</span><b id="k-esp">–</b></div><div class="final"><span>Tiempo final</span><b id="k-fin">–</b></div></div>' +
+      '<div class="calc"><div class="final"><span>Tiempo final · llegada − salida</span><b id="k-fin">–</b></div></div>' +
       '<div class="msgs" id="msgs" aria-live="polite"></div>' +
       '<div class="actions"><button class="btn red" type="submit" id="pubbtn">Listo · siguiente dorsal</button><button class="btn ghost" type="button" id="unpub" hidden tabindex="-1">Retirar de la pantalla</button><span class="saved" id="saved"></span></div>' +
-      '</form><p class="help"><kbd>Tab</kbd> pasa al siguiente campo · <kbd>Espacio</kbd> marca la penalización · <kbd>Enter</kbd> pasa a la siguiente pareja · <kbd>Esc</kbd> vuelve al dorsal. Cada dato sale en la pantalla pública apenas pasas de campo, sin esperar a que la pareja termine.</p>';
+      '</form><p class="help"><kbd>Tab</kbd> pasa al siguiente campo · <kbd>Enter</kbd> guarda y vuelve al dorsal · <kbd>Esc</kbd> vuelve al dorsal. Con la salida, la pareja aparece «en carrera» con su tiempo corriendo; con la llegada, entra a la tabla de su categoría.</p>';
     $('work').innerHTML = h;
     confirmar = false;
     refrescar(false);
@@ -614,26 +572,17 @@ if (vista === 'captura') (function () {
   function refrescar(mostrar) {
     var p = db.parejas[sel]; if (!p || !$('pf')) return;
     var c = calc(p), ok = p.estado === 'ok';
-    ['salida', 'llegada'].concat([0, 1, 2, 3].map(function (i) { return 'lleg' + i; }), [0, 1, 2, 3].map(function (i) { return 'emp' + i; })).forEach(function (id) {
+    ['salida', 'llegada'].forEach(function (id) {
       var el = $(id), raw = el.value.trim();
       el.classList.toggle('bad', !!(raw && parseHora(raw) == null) || !!(mostrar && ok && c.bad[id]));
     });
-    p.est.forEach(function (e, i) {
-      var a = parseHora(e.lleg), b = parseHora(e.emp);
-      $('w' + i).textContent = a != null && b != null && b >= a ? fmtDur(b - a) : '–';
-    });
-    $('k-bruto').textContent = ok ? fmtDur(c.bruto) : '–';
-    $('k-pen').textContent = ok ? '+' + fmtDur(c.pens * PEN_SEG) : '–';
-    $('k-esp').textContent = ok ? '−' + fmtDur(c.espera) : '–';
     $('k-fin').textContent = ok ? fmtDur(c.final) : (p.estado === 'dnf' ? 'NT' : 'DQ');
     $('badge').innerHTML = chip(p);
     $('unpub').hidden = true;
     var m = [];
-    if (mostrar && ok) {
-      c.err.forEach(function (t) { m.push('<div class="msg err">' + esc(t) + '</div>'); });
-      if (!c.err.length && c.warn.length) m.push('<div class="msg warn"><b>Faltan datos:</b><br>' + c.warn.map(esc).join('<br>') + '<br><br>Si no los tienes, presiona <b>Enter</b> otra vez: la espera de esa estación cuenta 0.</div>');
-    }
-    if (!m.length && (tieneDatos(p) || !ok)) m.push('<div class="msg ok">' + (!ok ? 'La pantalla pública ya muestra a esta pareja como ' + (p.estado === 'dnf' ? 'no terminó' : 'descalificada') + '.' : terminada(p) != null ? 'En la pantalla pública: en meta con ' + fmtDur(terminada(p)) + '. Si corriges un dato, se actualiza solo.' : 'En la pantalla pública: en carrera · ' + esc(progreso(p).label) + '.') + '</div>');
+    if (mostrar && ok) c.err.forEach(function (t) { m.push('<div class="msg err">' + esc(t) + '</div>'); });
+    var cn = catNombre(catDe(p)).toLowerCase();
+    if (!m.length && (tieneDatos(p) || !ok)) m.push('<div class="msg ok">' + (!ok ? 'La pantalla pública ya muestra a esta pareja como ' + (p.estado === 'dnf' ? 'no terminó' : 'descalificada') + '.' : terminada(p) != null ? 'En la pantalla pública (' + cn + '): en meta con ' + fmtDur(terminada(p)) + '. Si corriges un dato, se actualiza solo.' : enCarrera(p) ? 'En la pantalla pública (' + cn + '): en carrera desde las ' + esc(p.salida) + '.' : 'Revisa las horas.') + '</div>');
     $('msgs').innerHTML = m.join('');
     var g = new Date(db.guardado || Date.now());
     $('saved').textContent = 'Guardado ' + p2(g.getHours()) + ':' + p2(g.getMinutes()) + ':' + p2(g.getSeconds());
@@ -643,7 +592,7 @@ if (vista === 'captura') (function () {
     if (!db.parejas[d]) { toast('No existe el dorsal ' + d); $('jump').select(); return; }
     sel = d; $('jump').value = d; renderPareja(); renderLista();
     var b = document.querySelector('.plist button.sel'); if (b) b.scrollIntoView({ block: 'nearest' });
-    if (foco !== false) { $('llegada').focus(); $('llegada').select(); }
+    if (foco !== false) { var f = db.parejas[d].salida ? $('llegada') : $('salida'); f.focus(); f.select(); }
   }
   function alDorsal() { $('jump').focus(); $('jump').select(); }
 
@@ -652,9 +601,7 @@ if (vista === 'captura') (function () {
     var s = parseHora(t.value); if (s != null) t.value = fmtHora(s);     // 914 → 9:14
     var v = t.value.trim(), antes;
     if (t.id === 'llegada') { antes = p.llegada; p.llegada = v; }
-    else if (t.id === 'salida') { antes = p.salida; p.salida = v; if (antes !== v) p.salidaManual = true; }
-    else if (/^lleg\d$/.test(t.id)) { antes = p.est[+t.id.slice(4)].lleg; p.est[+t.id.slice(4)].lleg = v; }
-    else if (/^emp\d$/.test(t.id)) { antes = p.est[+t.id.slice(3)].emp; p.est[+t.id.slice(3)].emp = v; }
+    else if (t.id === 'salida') { antes = p.salida; p.salida = v; if (antes !== v) p.salidaManual = !!v; }
     else return false;
     return antes !== v;
   }
@@ -662,7 +609,7 @@ if (vista === 'captura') (function () {
   $('work').addEventListener('change', function (e) {
     var p = db.parejas[sel], t = e.target; if (!p) return;
     confirmar = false;
-    if (/^pen\d$/.test(t.id)) p.est[+t.id.slice(3)].pen = t.checked;
+    if (t.id === 'cat') p.cat = t.value;
     else if (t.name === 'estado') p.estado = t.value;
     else if (t.classList.contains('t')) { if (!asignar(p, t)) { refrescar(false); return; } }   // al salir del campo
     else return;
@@ -674,22 +621,14 @@ if (vista === 'captura') (function () {
     var cambio = false;
     document.querySelectorAll('#pf .t').forEach(function (t) { if (asignar(p, t)) cambio = true; });
     if (cambio) save();
-    if (p.estado === 'ok') {
-      var c = calc(p);
-      if (!p.llegada) {          // sigue en carrera: solo frenan los errores de las estaciones
-        c.err = c.err.filter(function (t) { return t.indexOf('Falta la hora de llegada') !== 0; });
-        c.warn = [];
-      }
-      if (c.err.length) {
-        refrescar(true);
-        var bad = document.querySelector('#pf .t.bad'); if (bad) { bad.focus(); bad.select(); }
-        return;
-      }
-      if (c.warn.length && !confirmar) { confirmar = true; refrescar(true); $('pubbtn').focus(); return; }
+    if (p.estado === 'ok' && calc(p).err.length) {
+      refrescar(true);
+      var bad = document.querySelector('#pf .t.bad'); if (bad) { bad.focus(); bad.select(); }
+      return;
     }
     renderLista();
     var tf = terminada(p);
-    toast(p.estado !== 'ok' ? 'Dorsal ' + p.d + ' · ' + (p.estado === 'dnf' ? 'no terminó' : 'descalificada') : tf != null ? 'Dorsal ' + p.d + ' en meta · ' + fmtDur(tf) : 'Dorsal ' + p.d + ' · ' + progreso(p).label);
+    toast(p.estado !== 'ok' ? 'Dorsal ' + p.d + ' · ' + (p.estado === 'dnf' ? 'no terminó' : 'descalificada') : tf != null ? 'Dorsal ' + p.d + ' en meta · ' + fmtDur(tf) : enCarrera(p) ? 'Dorsal ' + p.d + ' en carrera desde las ' + p.salida : 'Dorsal ' + p.d + ' · sin salida');
     refrescar(false); alDorsal();
   });
   $('work').addEventListener('click', function (e) {
@@ -746,7 +685,7 @@ if (vista === 'captura') (function () {
     if (t && t.trim().toUpperCase() === 'BORRAR') { db = { parejas: {}, rev: db.rev }; snap = {}; sync.pedirReset(); sel = null; save(); renderLista(); renderVacio(); $('jump').value = ''; toast('Datos borrados'); }
   });
   function demo() {
-    for (var d = 1; d <= 40; d++) { var ola = Math.ceil(d / 2); db.parejas[d] = nueva(d, 'Prueba ' + d + ' A', 'Prueba ' + d + ' B', ola, salidaDeOla(ola)); }
+    for (var d = 1; d <= 40; d++) { var ola = Math.ceil(d / 2); db.parejas[d] = nueva(d, 'Prueba ' + d + ' A', 'Prueba ' + d + ' B', ola, salidaDeOla(ola), CATS[d % 3][0]); }
     save(); renderLista(); renderVacio(); alDorsal(); toast('40 parejas de prueba cargadas');
   }
   // otra pestaña de captura cambió algo
@@ -804,37 +743,44 @@ if (vista === 'pantalla') (function () {
     }).catch(function () { fallos++; });
   }
 
-  function nombres(p) { return esc(p.n1) + (p.n2 ? ' <span style="color:#a9a9a3">y</span> ' + esc(p.n2) : ''); }
+  function nombres(p) { return '<span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block">' + esc(p.n1) + '</span><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block">' + esc(p.n2) + '</span>'; }
+  // una columna por categoría: Mujeres · Hombres · Mixto
+  $('cats').innerHTML = CATS.map(function (c) {
+    return '<section class="board"><h2 class="cat-title">' + c[1] + '<small id="t-' + c[0] + '"></small></h2>' +
+      '<div class="board-head"><span>Pto.</span><span>Dorsal</span><span>Pareja</span><span>Tiempo</span></div>' +
+      '<div class="rows" id="rows-' + c[0] + '"></div>' +
+      '<div class="board-foot"><span id="info-' + c[0] + '"></span><span class="dots" id="dots-' + c[0] + '"></span></div></section>';
+  }).join('');
   function pintar(force) {
     db = load(); mezclar();
     var cl = clasificacion(), n0 = new Date(), ahora = n0.getHours() * 3600 + n0.getMinutes() * 60 + n0.getSeconds();
-    var filas = cl.fin.map(function (x) {
-      return '<div class="row' + (x.pos <= 3 ? ' p' + x.pos : '') + '"><span class="pos">' + x.pos + '</span><span class="dor">' + x.p.d + '</span><span class="nm">' + nombres(x.p) + '</span><span class="tm">' + fmtDur(x.t) + '</span></div>';
-    }).concat(cl.carrera.map(function (p) {
-      var pr = progreso(p), sal = parseHora(p.salida), pips = '';
-      p.est.forEach(function (e) { pips += '<i' + (e.pen ? ' class="pen"' : (e.lleg || e.emp ? ' class="on"' : '')) + '></i>'; });
-      return '<div class="row run"><span class="pos" aria-label="En carrera">●</span><span class="dor">' + p.d + '</span><span class="nm"><span class="n1">' + nombres(p) + '</span><span class="prog">' + pips + '<em>' + esc(pr.label) + '</em></span></span><span class="tm">' + (sal != null && ahora >= sal ? fmtDur(ahora - sal) : '–') + '</span></div>';
-    })).concat(cl.out.map(function (p) {
-      return '<div class="row out"><span class="pos">–</span><span class="dor">' + p.d + '</span><span class="nm">' + nombres(p) + '</span><span class="tm">' + (p.estado === 'dnf' ? 'No terminó' : 'Descalificada') + '</span></div>';
-    }));
-    var box = $('rows'), H = box.clientHeight, vh = window.innerHeight / 100;
+    var vh = window.innerHeight / 100, H = $('rows-' + CATS[0][0]).clientHeight;
     var per = Math.max(4, Math.min(10, Math.floor((H + 0.9 * vh) / (7.2 * vh + 0.9 * vh))));   // filas por página, legibles a distancia
     var rh = (H - (per - 1) * 0.9 * vh) / per;
-    box.style.setProperty('--rh', rh + 'px');
-    var pages = Math.max(1, Math.ceil(filas.length / per));
-    if (page >= pages) page = 0;
-    var key = db.rev + '|' + (remoto ? remoto.rev : '') + '|' + (fallos >= 3) + '|' + page + '|' + per + '|' + cl.carrera.length + '|' + cl.salir.length + (cl.carrera.length ? '|' + ahora : '');   // con parejas en carrera, el reloj corre cada segundo
+    var key = db.rev + '|' + (remoto ? remoto.rev : '') + '|' + (fallos >= 3) + '|' + page + '|' + per + (cl.carrera.length ? '|' + ahora : '');   // con parejas en carrera, el reloj corre cada segundo
     if (!force && key === lastKey) return;
     lastKey = key;
-    box.innerHTML = filas.length ? filas.slice(page * per, page * per + per).join('')
-      : '<div class="board-empty"><b>La carrera está por empezar</b><span>Aquí aparece cada pareja apenas sale, con su tiempo corriendo en vivo.</span></div>';
-    $('page-info').textContent = (pages > 1 ? 'Página ' + (page + 1) + ' de ' + pages + ' · filas ' + (page * per + 1) + ' a ' + Math.min(filas.length, page * per + per) : (filas.length ? filas.length + (filas.length === 1 ? ' pareja' : ' parejas') + ' en la tabla' : '')) + (fallos >= 3 ? ' · sin conexión, mostrando lo último recibido' : '');
-    var dots = ''; for (var i = 0; i < pages && pages > 1; i++) dots += '<i' + (i === page ? ' class="on"' : '') + '></i>';
-    $('dots').innerHTML = dots;
-    $('s-meta').textContent = cl.fin.length; $('s-carrera').textContent = cl.carrera.length;
-    $('n-carrera').textContent = cl.carrera.length || ''; $('n-salir').textContent = cl.salir.length || '';
-    $('chips-carrera').innerHTML = cl.carrera.length ? cl.carrera.map(function (p) { return '<span class="dchip">' + p.d + '</span>'; }).join('') : '<span class="none" style="grid-column:1/-1">Nadie en el circuito ahora.</span>';
-    $('chips-salir').innerHTML = cl.salir.length ? cl.salir.map(function (p) { return '<span class="dchip wait">' + p.d + '</span>'; }).join('') : '<span class="none" style="grid-column:1/-1">Ya salieron todas.</span>';
+    CATS.forEach(function (c) {
+      var k = c[0], g = cl.cats[k];
+      var filas = g.fin.map(function (x) {
+        return '<div class="row' + (x.pos <= 3 ? ' p' + x.pos : '') + '"><span class="pos">' + x.pos + '</span><span class="dor">' + x.p.d + '</span><span class="nm">' + nombres(x.p) + '</span><span class="tm">' + fmtDur(x.t) + '</span></div>';
+      }).concat(g.carrera.map(function (p) {
+        var sal = parseHora(p.salida);
+        return '<div class="row run"><span class="pos" aria-label="En carrera">●</span><span class="dor">' + p.d + '</span><span class="nm">' + nombres(p) + '</span><span class="tm"><small>En carrera</small>' + (ahora >= sal ? fmtDur(ahora - sal) : '0:00') + '</span></div>';
+      })).concat(g.out.map(function (p) {
+        return '<div class="row out"><span class="pos">–</span><span class="dor">' + p.d + '</span><span class="nm">' + nombres(p) + '</span><span class="tm">' + (p.estado === 'dnf' ? 'NT' : 'DQ') + '</span></div>';
+      }));
+      var pages = Math.max(1, Math.ceil(filas.length / per)), pg = page % pages, box = $('rows-' + k);
+      box.style.setProperty('--rh', rh + 'px');
+      box.innerHTML = filas.length ? filas.slice(pg * per, pg * per + per).join('')
+        : '<div class="board-empty sm"><b>' + (g.salir.length ? 'Por salir' : 'Sin parejas') + '</b><span>' + (g.salir.length ? g.salir.length + (g.salir.length === 1 ? ' pareja espera' : ' parejas esperan') + ' su salida.' : 'No hay parejas en esta categoría.') + '</span></div>';
+      $('t-' + k).textContent = g.fin.length + ' en meta' + (g.carrera.length ? ' · ' + g.carrera.length + ' corriendo' : '');
+      $('info-' + k).textContent = (pages > 1 ? 'Página ' + (pg + 1) + ' de ' + pages : '') + (g.salir.length && filas.length ? (pages > 1 ? ' · ' : '') + g.salir.length + ' por salir' : '');
+      var dots = ''; for (var i = 0; i < pages && pages > 1; i++) dots += '<i' + (i === pg ? ' class="on"' : '') + '></i>';
+      $('dots-' + k).innerHTML = dots;
+    });
+    if (fallos >= 3) $('info-' + CATS[0][0]).textContent += ' · sin conexión, mostrando lo último recibido';
+    $('s-meta').textContent = cl.fin.length; $('s-carrera').textContent = cl.carrera.length; $('s-salir').textContent = cl.salir.length;
   }
   function reloj() { var n = new Date(); $('clock').textContent = p2(n.getHours()) + ':' + p2(n.getMinutes()) + ':' + p2(n.getSeconds()); }
 
