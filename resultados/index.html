@@ -194,6 +194,10 @@
   .meta-pop b{display:block;font-size:3vh;line-height:1.15;white-space:nowrap}
   .meta-pop .tt{font-family:var(--f-display);font-size:7vh;line-height:1;margin-left:1.6vw;font-variant-numeric:tabular-nums}
   .board-empty.sm b{font-size:4.4vh}.board-empty.sm span{font-size:2vh}
+  /* botón de pantalla completa: aparece al mover el mouse */
+  .fs{position:fixed;right:2vw;bottom:17vh;z-index:30;display:flex;align-items:center;gap:.8vw;padding:1.4vh 1.6vw;border:0;border-radius:99px;background:var(--white);color:var(--black);font-family:var(--f-mono);font-size:1.9vh;font-weight:700;letter-spacing:.06em;text-transform:uppercase;box-shadow:0 1vh 3vh rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:opacity .3s}
+  .fs.ver{opacity:1;pointer-events:auto}
+  .fs svg{width:2.4vh;height:2.4vh}
   /* podio: al terminar la carrera, 1.º y 2.º de cada categoría */
   .podio{position:absolute;inset:0;z-index:15;background:radial-gradient(ellipse at 50% 30%,#2a0a0e 0,var(--black) 70%);display:grid;grid-template-rows:auto 1fr;padding:3vh 4vw;opacity:0;pointer-events:none;transition:opacity .8s;overflow:hidden}
   .podio.on{opacity:1}
@@ -262,6 +266,7 @@
   </header>
   <div style="position:relative;min-height:0;display:grid"><div class="pub-main" id="cats"></div><div class="podio" id="podio" aria-live="polite"></div></div>
   <div class="meta-pop" id="meta-pop" aria-live="polite"></div>
+  <button type="button" class="fs ver" id="b-fs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span>Pantalla completa</span></button>
   <footer class="pub-foot">
     <div class="spot" id="spot"></div>
     <div class="marquee"><div class="track" id="track"></div></div>
@@ -967,6 +972,26 @@ if (vista === 'pantalla') (function () {
       n++;
     }
     siguiente(); setInterval(siguiente, SPOT_MS);
+  })();
+
+  // pantalla completa: botón (o tecla F); el botón se esconde solo y vuelve al mover el mouse
+  (function () {
+    var b = $('b-fs'), t = 0;
+    function enFs() { return !!(document.fullscreenElement || document.webkitFullscreenElement); }
+    function alternar() {
+      var el = document.documentElement;
+      if (enFs()) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+      else (el.requestFullscreen || el.webkitRequestFullscreen).call(el);
+    }
+    function mostrar() { b.classList.add('ver'); clearTimeout(t); t = setTimeout(function () { b.classList.remove('ver'); }, 3000); }
+    function texto() { b.querySelector('span').textContent = enFs() ? 'Salir de pantalla completa' : 'Pantalla completa'; }
+    b.addEventListener('click', alternar);
+    document.addEventListener('keydown', function (e) { if ((e.key === 'f' || e.key === 'F') && !e.ctrlKey && !e.metaKey && !e.altKey) alternar(); });
+    document.addEventListener('mousemove', mostrar);
+    document.addEventListener('fullscreenchange', function () { texto(); mostrar(); });
+    document.addEventListener('webkitfullscreenchange', function () { texto(); mostrar(); });
+    document.documentElement.style.cursor = '';
+    mostrar();
   })();
 
   window.addEventListener('storage', function (e) { if (e.key === KEY) pintar(true); });   // cambio inmediato desde la captura
