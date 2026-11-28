@@ -74,6 +74,21 @@
   footer button{background:none;border:1px solid #3a3a36;color:#bdbdb8;border-radius:99px;padding:.6vh 1.2vw;font-family:var(--f-mono);font-size:1.5vh;font-weight:700;text-transform:uppercase;letter-spacing:.06em}
   footer label{display:flex;align-items:center;gap:.6vw;cursor:pointer}
   footer input{accent-color:var(--red);width:1.8vh;height:1.8vh}
+  /* quién participa */
+  dialog{border:0;border-radius:2.4vh;padding:0;width:min(720px,92vw);max-height:86vh;background:#fafaf7;color:#0e0e0d;font-family:var(--f-body)}
+  dialog::backdrop{background:rgba(0,0,0,.6)}
+  .dlg{display:grid;grid-template-rows:auto 1fr auto;max-height:86vh}
+  .dlg header{background:var(--black);color:#fff;padding:16px 22px;display:block}
+  .dlg header h2{margin:0;font-family:var(--f-display);font-weight:400;font-size:28px;text-transform:uppercase}
+  .dlg header p{margin:4px 0 0;font-size:14px;color:#bdbdb8}
+  .dlg ul{list-style:none;margin:0;padding:8px 14px;overflow:auto}
+  .dlg li label{display:grid;grid-template-columns:auto 40px 1fr;gap:10px;align-items:center;padding:8px;border-radius:10px;cursor:pointer;font-size:15px}
+  .dlg li label:hover{background:#ececE8}
+  .dlg li input{width:20px;height:20px;accent-color:var(--red)}
+  .dlg li b{font-family:var(--f-display);font-weight:400;font-size:22px;text-align:center}
+  .dlg li.fuera span{color:#8a8a84;text-decoration:line-through}
+  .dlg .pie{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 22px;border-top:1px solid #d4d4cf;font-size:14px}
+  .dlg .pie button{background:var(--red);color:#fff;border:0;border-radius:99px;padding:10px 22px;font-family:var(--f-mono);font-weight:700;text-transform:uppercase}
   @media (prefers-reduced-motion:reduce){.nombre.gana,.gan,.confeti i{animation:none!important}}
   @media (max-width:800px){body{overflow:auto}main{grid-template-columns:1fr}.nombre{font-size:9vh}}
 </style>
@@ -111,10 +126,18 @@
     <span id="fuente">Cargando inscritos…</span>
     <span class="sp"></span>
     <label><input type="checkbox" id="porPareja"> Sortear por pareja</label>
+    <button type="button" id="b-quien">Quién participa</button>
     <button type="button" id="b-recargar">Actualizar inscritos</button>
     <button type="button" id="b-reiniciar">Reiniciar sorteo</button>
   </footer>
 </div>
+<dialog id="dlg">
+  <div class="dlg">
+    <header><h2>Quién participa</h2><p>Desmarca las parejas que no vinieron: salen del bombo (las dos personas).</p></header>
+    <ul id="dlg-lista"></ul>
+    <div class="pie"><span id="dlg-cuenta"></span><button type="button" id="dlg-ok">Listo</button></div>
+  </div>
+</dialog>
 
 <script>
 (function () {
@@ -134,12 +157,28 @@ function guardar(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } cat
 
 var parejas = leer(K_LISTA, []);                                   // [{n, a, b, cat}]
 var est = leer(K_EST, { premio: PREMIOS[0].id, ganadores: [], porPareja: false });   // ganadores: [{premio, id, nombre, extra}]
+// parejas que no vinieron: no entran al bombo. Se marcan en «Quién participa»; estas ya vienen fuera.
+var NO_VINIERON = ['María Camila Terán Carrera', 'Matias Altamirano', 'María del Carmen Villegas', 'Tomas Xavier Coellar Bermeo'];   // dorsales 6, 22, 24 y 25
+var NO_VINIERON_V = 2;   // al cambiar la lista de arriba, sube este número para que se aplique de nuevo
+function norm(t) { return String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, ' ').trim(); }
+function clave(p) { return norm(p.a) + '|' + norm(p.b); }
+function fueraPorDefecto() {
+  return parejas.filter(function (p) { return NO_VINIERON.some(function (x) { return norm(p.a) === norm(x) || norm(p.b) === norm(x); }); }).map(clave);
+}
+function aplicarNoVinieron() {     // suma las que no vinieron sin quitar las que se marcaron a mano
+  est.fuera = est.fuera || [];
+  fueraPorDefecto().forEach(function (k) { if (est.fuera.indexOf(k) < 0) est.fuera.push(k); });
+  est.fueraV = NO_VINIERON_V;
+}
+if (!est.fuera || est.fueraV !== NO_VINIERON_V) { aplicarNoVinieron(); est.fueraListo = parejas.length > 0; }
 var girando = false;
 
 // participantes: una entrada por persona (o por pareja), sin los que ya ganaron
 function participantes() {
-  var out = [];
+  var out = [], fuera = {};
+  (est.fuera || []).forEach(function (k) { fuera[k] = 1; });
   parejas.forEach(function (p) {
+    if (fuera[clave(p)]) return;
     if (est.porPareja) out.push({ id: 'p' + p.n, nombre: p.a + ' y ' + p.b, extra: 'Pareja ' + p.n + ' · ' + p.cat });
     else [p.a, p.b].forEach(function (x, i) { if (x) out.push({ id: 'p' + p.n + '-' + i, nombre: x, extra: 'Pareja ' + p.n + ' · con ' + (i ? p.a : p.b) }); });
   });
@@ -221,6 +260,7 @@ function cargar(manual) {
     if (!j || !j.filas) throw new Error('sin datos');
     parejas = j.filas.slice(1).map(function (r, i) { return { n: r[1] || String(i + 1), a: r[4], b: r[5], cat: r[6] || 'Mixto' }; }).filter(function (p) { return p.a || p.b; });
     guardar(K_LISTA, parejas);
+    if (!est.fueraListo) { aplicarNoVinieron(); est.fueraListo = true; guardar(K_EST, est); }   // primera carga: las que no vinieron ya fuera
     var h = new Date();
     $('fuente').textContent = parejas.length + ' parejas inscritas (pago validado) · actualizado ' + h.toLocaleTimeString('es-EC', { hour: '2-digit', minute: '2-digit' });
     pintarLista();
@@ -250,6 +290,25 @@ $('b-deshacer').addEventListener('click', function () {
 });
 $('porPareja').addEventListener('change', function () { est.porPareja = this.checked; guardar(K_EST, est); pintarLista(); });
 $('b-recargar').addEventListener('click', function () { cargar(true); });
+// «Quién participa»: marcar / desmarcar parejas que vinieron
+function pintarDlg() {
+  var fuera = {}; est.fuera.forEach(function (k) { fuera[k] = 1; });
+  $('dlg-lista').innerHTML = parejas.map(function (p) {
+    var k = clave(p), f = !!fuera[k];
+    return '<li' + (f ? ' class="fuera"' : '') + '><label><input type="checkbox" data-k="' + esc(k) + '"' + (f ? '' : ' checked') + '><b>' + esc(p.n) + '</b><span>' + esc(p.a) + ' y ' + esc(p.b) + '</span></label></li>';
+  }).join('') || '<li style="padding:12px">Primero carga los inscritos con «Actualizar inscritos».</li>';
+  var n = parejas.length - parejas.filter(function (p) { return fuera[clave(p)]; }).length;
+  $('dlg-cuenta').textContent = n + ' de ' + parejas.length + ' parejas participan';
+}
+$('b-quien').addEventListener('click', function () { pintarDlg(); $('dlg').showModal(); });
+$('dlg-ok').addEventListener('click', function () { $('dlg').close(); });
+$('dlg').addEventListener('close', function () { pintarLista(); });
+$('dlg-lista').addEventListener('change', function (e) {
+  var k = e.target.dataset.k; if (!k) return;
+  est.fuera = est.fuera.filter(function (x) { return x !== k; });
+  if (!e.target.checked) est.fuera.push(k);
+  guardar(K_EST, est); pintarDlg(); pintarLista();
+});
 $('b-reiniciar').addEventListener('click', function () {
   var t = prompt('Esto borra la lista de ganadores y todos vuelven al bombo.\n\nEscribe REINICIAR para confirmar:');
   if (!t || t.trim().toUpperCase() !== 'REINICIAR') return;
