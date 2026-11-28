@@ -194,6 +194,24 @@
   .meta-pop b{display:block;font-size:3vh;line-height:1.15;white-space:nowrap}
   .meta-pop .tt{font-family:var(--f-display);font-size:7vh;line-height:1;margin-left:1.6vw;font-variant-numeric:tabular-nums}
   .board-empty.sm b{font-size:4.4vh}.board-empty.sm span{font-size:2vh}
+  /* «Gracias a nuestro sponsor»: cada 2 minutos, en grande */
+  .gracias{position:fixed;inset:0;z-index:25;display:grid;place-content:center;justify-items:center;text-align:center;gap:3vh;background:radial-gradient(ellipse at 50% 45%,#3a0710 0,var(--black) 72%);color:var(--white);opacity:0;pointer-events:none;transition:opacity .7s;overflow:hidden}
+  .gracias.on{opacity:1}
+  .gracias small{font-family:var(--f-display);font-size:7vh;font-weight:400;letter-spacing:.04em;text-transform:uppercase;color:var(--white);line-height:1}
+  .gracias small em{font-style:normal;color:var(--red)}
+  .gracias .logo{display:grid;place-items:center;background:#fff;border-radius:4vh;width:44vw;height:40vh;padding:4vh 4vw;box-shadow:0 0 0 1.2vh var(--red),0 4vh 12vh -2vh rgba(217,4,41,.6)}
+  .gracias .logo img{max-width:100%;max-height:100%;object-fit:contain}
+  .gracias b{font-family:var(--f-display);font-weight:400;font-size:13vh;line-height:1;text-transform:uppercase}
+  .gracias.on small{animation:baja .8s .2s cubic-bezier(.2,.8,.2,1) both}
+  .gracias.on .logo{animation:zoom 1s .35s cubic-bezier(.2,.8,.2,1) both,latido 2.4s 1.4s ease-in-out infinite}
+  .gracias.on b{animation:sube .8s .7s cubic-bezier(.2,.8,.2,1) both}
+  @keyframes baja{from{opacity:0;transform:translateY(-6vh)}}
+  @keyframes sube{from{opacity:0;transform:translateY(8vh)}}
+  @keyframes zoom{from{opacity:0;transform:scale(.4) rotate(-6deg)}}
+  @keyframes latido{50%{transform:scale(1.04)}}
+  .gracias .rayos{position:absolute;inset:-50%;background:repeating-conic-gradient(from 0deg,rgba(217,4,41,.13) 0 10deg,transparent 10deg 20deg);animation:gira 30s linear infinite;z-index:-1}
+  @keyframes gira{to{transform:rotate(360deg)}}
+  @media (prefers-reduced-motion:reduce){.gracias *{animation:none!important}}
   /* botón de pantalla completa: aparece al mover el mouse */
   .fs{position:fixed;right:2vw;bottom:17vh;z-index:30;display:flex;align-items:center;gap:.8vw;padding:1.4vh 1.6vw;border:0;border-radius:99px;background:var(--white);color:var(--black);font-family:var(--f-mono);font-size:1.9vh;font-weight:700;letter-spacing:.06em;text-transform:uppercase;box-shadow:0 1vh 3vh rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:opacity .3s}
   .fs.ver{opacity:1;pointer-events:auto}
@@ -266,6 +284,7 @@
   </header>
   <div style="position:relative;min-height:0;display:grid"><div class="pub-main" id="cats"></div><div class="podio" id="podio" aria-live="polite"></div></div>
   <div class="meta-pop" id="meta-pop" aria-live="polite"></div>
+  <div class="gracias" id="gracias" aria-live="polite"></div>
   <button type="button" class="fs ver" id="b-fs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span>Pantalla completa</span></button>
   <footer class="pub-foot">
     <div class="spot" id="spot"></div>
@@ -972,6 +991,19 @@ if (vista === 'pantalla') (function () {
       n++;
     }
     siguiente(); setInterval(siguiente, SPOT_MS);
+
+    // cada 2 minutos: «Gracias a nuestro sponsor» en grande, 7 segundos, un auspiciante distinto cada vez
+    var CADA_MS = 120000, DURA_MS = 7000, g = 0;
+    function gracias() {
+      var el = $('gracias');
+      if (avisando || $('podio').classList.contains('on')) { setTimeout(gracias, 5000); return; }   // no tapa una llegada ni el podio
+      var im = logos[g++ % logos.length];
+      el.innerHTML = '<i class="rayos"></i><small>Gracias a nuestro <em>sponsor</em></small><span class="logo"><img src="' + im.getAttribute('src') + '" alt=""></span><b>' + esc(im.alt) + '</b>';
+      el.classList.add('on');
+      setTimeout(function () { el.classList.remove('on'); }, DURA_MS);
+      setTimeout(gracias, CADA_MS);
+    }
+    setTimeout(gracias, /[?&]gracias=ya/.test(location.search) ? 1500 : CADA_MS);
   })();
 
   // pantalla completa: botón (o tecla F); el botón se esconde solo y vuelve al mover el mouse
