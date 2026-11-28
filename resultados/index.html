@@ -669,15 +669,17 @@ if (vista === 'captura') (function () {
     var n = parseInt(String(v).replace(/\D/g, ''), 10);
     if (isNaN(n) || n < 1 || n > 999) { alert('Escribe un número entre 1 y 999.'); return; }
     if (n === p.d) return;
-    var otra = vivo(n);
-    if (otra) { alert('El dorsal ' + n + ' ya lo tiene ' + otra.n1 + ' y ' + otra.n2 + '.\nCámbiale primero el número a esa pareja.'); return; }
-    var viejo = p.d, nuevo = JSON.parse(JSON.stringify(p));
+    var otra = vivo(n), viejo = p.d;
+    // el número ya lo tiene otra pareja: se intercambian los dos dorsales
+    if (otra && !confirm('El dorsal ' + n + ' lo tiene ' + otra.n1 + ' y ' + otra.n2 + '.\n\n¿Intercambiar?\n• ' + p.n1 + ' y ' + p.n2 + ' → dorsal ' + n + '\n• ' + otra.n1 + ' y ' + otra.n2 + ' → dorsal ' + viejo)) return;
+    var nuevo = JSON.parse(JSON.stringify(p));
     nuevo.d = n; delete nuevo.t;
+    if (otra) { var o2 = JSON.parse(JSON.stringify(otra)); o2.d = viejo; delete o2.t; db.parejas[viejo] = o2; }
+    else db.parejas[viejo] = { d: viejo, borrado: true };
     db.parejas[n] = nuevo;
-    db.parejas[viejo] = { d: viejo, borrado: true };
     save();
     sel = n; $('jump').value = n; renderPareja(); renderLista();
-    toast('Dorsal ' + viejo + ' → ' + n);
+    toast(otra ? 'Intercambiados: dorsal ' + n + ' ↔ ' + viejo : 'Dorsal ' + viejo + ' → ' + n);
   }
 
   // escribir en un campo: guarda solo
