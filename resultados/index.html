@@ -319,7 +319,9 @@ function normCat(v) {
 }
 function catDe(p) { return p.cat === 'mujeres' || p.cat === 'hombres' ? p.cat : 'mixto'; }
 function catNombre(k) { for (var i = 0; i < CATS.length; i++) if (CATS[i][0] === k) return CATS[i][1]; return 'Mixto'; }
-function lista() { return Object.keys(db.parejas).map(function (k) { return db.parejas[k]; }).sort(function (a, b) { return a.d - b.d; }); }
+// una pareja cuyo dorsal se cambió deja su número viejo marcado "borrado" (así el cambio llega a las otras compus)
+function vivo(d) { var p = db.parejas[d]; return p && !p.borrado ? p : null; }
+function lista() { return Object.keys(db.parejas).map(function (k) { return db.parejas[k]; }).filter(function (p) { return !p.borrado; }).sort(function (a, b) { return a.d - b.d; }); }
 
 /* ============================== EN LÍNEA (Google) ============================== */
 // La captura sube cada cambio al Apps Script; la pantalla pública lo lee desde cualquier dispositivo.
@@ -532,7 +534,14 @@ function importar(text, filas) {
     var hs = r[4] ? parseHora(r[4]) : null;
     if (r[4] && hs == null) errs.push('Fila ' + (i + 1) + ' (dorsal ' + d + '): no entendí la hora "' + r[4] + '", usé la de la ola.');
     var prog = hs != null ? fmtHora(hs) : salidaDeOla(ola), cat = normCat(r[5]);
-    var p = db.parejas[d];
+    // la misma pareja ya cargada (aunque se le haya cambiado el dorsal) se actualiza, no se duplica
+    var clave = norm(r[1]) + '|' + norm(r[2]), p = null;
+    lista().forEach(function (x) { if (norm(x.n1) + '|' + norm(x.n2) === clave) p = x; });
+    if (!p && vivo(d)) {                       // su número ya lo usa otra pareja: el siguiente libre
+      var libre = 1; while (vivo(libre)) libre++;
+      errs.push((r[1] || 'Pareja') + ' y ' + (r[2] || '') + ': el dorsal ' + d + ' ya estaba ocupado, quedó con el ' + libre + '.');
+      d = libre;
+    }
     if (p) {
       p.n1 = r[1] || p.n1; p.n2 = r[2] || p.n2; p.ola = ola; p.prog = prog; if (r[5]) p.cat = cat;
       if (!p.salidaManual && !p.llegada) p.salida = '';      // la salida ya no se rellena sola: se digita
@@ -605,9 +614,9 @@ if (vista === 'captura') (function () {
         '<p style="margin-top:18px;font-size:13px;color:var(--mid)">Las parejas de prueba sirven para ensayar. Antes del evento usa «Borrar todo» y carga el CSV real.</p></div>';
   }
   function renderPareja() {
-    var p = db.parejas[sel]; if (!p) { renderVacio(); return; }
+    var p = vivo(sel); if (!p) { renderVacio(); return; }
     var h = '<form class="card" id="pf" novalidate autocomplete="off">' +
-      '<div class="phead"><div class="num">' + p.d + '</div><div><h2>' + esc(p.n1) + '<br>' + esc(p.n2) + '</h2><div class="meta">Ola ' + p.ola + ' · salida programada ' + esc(p.prog || salidaDeOla(p.ola)) + '</div></div><span class="sp"></span>' +
+      '<div class="phead"><div style="display:grid;gap:6px;justify-items:center"><div class="num">' + p.d + '</div><button type="button" class="btn ghost" id="b-dorsal" tabindex="-1" style="min-height:30px;padding:4px 10px;font-size:11px;border-width:1px">Cambiar dorsal</button></div><div><h2>' + esc(p.n1) + '<br>' + esc(p.n2) + '</h2><div class="meta">Ola ' + p.ola + ' · salida programada ' + esc(p.prog || salidaDeOla(p.ola)) + '</div></div><span class="sp"></span>' +
         '<label class="catsel">Categoría <select id="cat" tabindex="-1">' + CATS.map(function (c) { return '<option value="' + c[0] + '"' + (catDe(p) === c[0] ? ' selected' : '') + '>' + c[1] + '</option>'; }).join('') + '</select></label><div id="badge"></div></div>' +
       '<div class="grid2">' +
         '<div class="f"><label for="salida">Hora de salida</label>' + tfield('salida', p.salida, 'big', 'Hora de salida') + '<small>Ej.: <b>845</b> = 8:45 · <b>84530</b> = 8:45:30</small></div>' +
@@ -646,12 +655,30 @@ if (vista === 'captura') (function () {
     renderLista();
   }
   function abrir(d, foco) {
-    if (!db.parejas[d]) { toast('No existe el dorsal ' + d); $('jump').select(); return; }
+    if (!vivo(d)) { toast('No existe el dorsal ' + d); $('jump').select(); return; }
     sel = d; $('jump').value = d; renderPareja(); renderLista();
     var b = document.querySelector('.plist button.sel'); if (b) b.scrollIntoView({ block: 'nearest' });
     if (foco !== false) { var f = db.parejas[d].salida ? $('llegada') : $('salida'); f.focus(); f.select(); }
   }
   function alDorsal() { $('jump').focus(); $('jump').select(); }
+  // cambia el número de dorsal de la pareja abierta (se conserva todo lo digitado)
+  function cambiarDorsal() {
+    var p = vivo(sel); if (!p) return;
+    var v = prompt('Nuevo número de dorsal para ' + p.n1 + ' y ' + p.n2 + ' (ahora ' + p.d + '):', '');
+    if (v == null) return;
+    var n = parseInt(String(v).replace(/\D/g, ''), 10);
+    if (isNaN(n) || n < 1 || n > 999) { alert('Escribe un número entre 1 y 999.'); return; }
+    if (n === p.d) return;
+    var otra = vivo(n);
+    if (otra) { alert('El dorsal ' + n + ' ya lo tiene ' + otra.n1 + ' y ' + otra.n2 + '.\nCámbiale primero el número a esa pareja.'); return; }
+    var viejo = p.d, nuevo = JSON.parse(JSON.stringify(p));
+    nuevo.d = n; delete nuevo.t;
+    db.parejas[n] = nuevo;
+    db.parejas[viejo] = { d: viejo, borrado: true };
+    save();
+    sel = n; $('jump').value = n; renderPareja(); renderLista();
+    toast('Dorsal ' + viejo + ' → ' + n);
+  }
 
   // escribir en un campo: guarda solo
   function asignar(p, t) {
@@ -691,6 +718,7 @@ if (vista === 'captura') (function () {
   $('work').addEventListener('click', function (e) {
     var id = e.target.id;
     if (id === 'unpub') { db.parejas[sel].publicado = false; save(); refrescar(false); toast('Retirado de la pantalla pública'); }
+    if (id === 'b-dorsal') cambiarDorsal();
     if (id === 'e-import') $('file').click();
     if (id === 'e-traer') traer();
     if (id === 'e-demo') { demo(); }
@@ -713,7 +741,7 @@ if (vista === 'captura') (function () {
     fetch(INSCRIPCIONES + '?action=parejas', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
       if (!j || !j.filas) throw new Error('viejo');
       var antes = lista().length, r = importar('', j.filas), nuevas = lista().length - antes;
-      renderLista(); if (sel && db.parejas[sel]) renderPareja(); else renderVacio();
+      renderLista(); if (sel && vivo(sel)) renderPareja(); else renderVacio();
       alert((r.n ? 'Hoja de inscripciones: ' + r.n + ' parejas con pago validado' + (nuevas ? ' (' + nuevas + ' nuevas)' : ' (ninguna nueva)') + '.' : 'Todavía no hay parejas con pago validado en la hoja.') +
         (j.fuera ? '\n' + j.fuera + ' sin validar quedaron fuera.' : '') + (r.errs.length ? '\n\nAvisos:\n- ' + r.errs.join('\n- ') : ''));
       alDorsal();
@@ -730,7 +758,7 @@ if (vista === 'captura') (function () {
     var rd = new FileReader();
     rd.onload = function () {
       var r = importar(String(rd.result));
-      renderLista(); if (sel && db.parejas[sel]) renderPareja(); else renderVacio();
+      renderLista(); if (sel && vivo(sel)) renderPareja(); else renderVacio();
       alert((r.n ? 'Se cargaron ' + r.n + ' parejas.' : 'No se cargó ninguna pareja. Revisa que el archivo tenga las columnas: dorsal, integrante 1, integrante 2, ola, hora de salida.') + (r.errs.length ? '\n\nAvisos:\n- ' + r.errs.join('\n- ') : ''));
       alDorsal();
     };
@@ -746,7 +774,7 @@ if (vista === 'captura') (function () {
     save(); renderLista(); renderVacio(); alDorsal(); toast('40 parejas de prueba cargadas');
   }
   // otra pestaña de captura cambió algo
-  window.addEventListener('storage', function (e) { if (e.key === KEY) { db = load(); resnap(); renderLista(); if (sel && db.parejas[sel] && document.activeElement && !document.activeElement.classList.contains('t')) renderPareja(); } });
+  window.addEventListener('storage', function (e) { if (e.key === KEY) { db = load(); resnap(); renderLista(); if (sel && vivo(sel) && document.activeElement && !document.activeElement.classList.contains('t')) renderPareja(); } });
 
   // en línea: estado, clave y cambios que llegan de otra compu de captura
   function pintarSync(e) {
@@ -771,7 +799,7 @@ if (vista === 'captura') (function () {
   sync.st.onCambio = function () {
     renderLista();
     var editando = document.activeElement && document.activeElement.classList.contains('t');
-    if (sel && !db.parejas[sel]) { sel = null; renderVacio(); }
+    if (sel && !vivo(sel)) { sel = null; renderVacio(); }
     else if (sel) { if (!editando) renderPareja(); }
     else renderVacio();
   };
